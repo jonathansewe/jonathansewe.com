@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writings — Jonathan Sewe</title><meta name="description" content="Essays by Jonathan Sewe.">
+<link rel="preconnect" href="https://fonts.googleapis.com/"><link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin=""><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"><style>
+:root{--bg:#0B0C0E;--surface:#15171B;--surface2:#1B1E23;--border:#262A30;--text:#E9EAEC;--muted:#9BA1AB;
+--gold:#CBA24C;--gold-ink:#0B0C0E;--paper:#EDE6D6;
+--display:'Playfair Display',Georgia,serif;--serif:'Source Serif 4',Georgia,serif;--sans:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px}
+.mono{font-family:'IBM Plex Mono',monospace}
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--border);gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--gold);color:var(--gold-ink);text-decoration:none;display:grid;place-items:center;font-weight:700;font-size:16px}
+.brand b{font-weight:600;font-size:15px}
+.navlinks{display:flex;gap:22px;flex-wrap:wrap}
+.navlinks a{color:var(--muted);text-decoration:none;font-size:14px;transition:color .15s}
+.navlinks a:hover{color:var(--text)}.navlinks a.active{color:var(--gold)}
+footer{margin:64px 0 50px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.kicker{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+/* image with typographic fallback when the picture file is missing */
+.art{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 20% 10%,#3a2a12 0%,#15171B 55%,#0B0C0E 100%);border:1px solid var(--border)}
+.art img{display:block;width:100%;height:100%;object-fit:cover}
+.art .ph{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:24px;
+  font-family:var(--display);font-style:italic;color:var(--gold);font-size:clamp(22px,4vw,40px);opacity:.85}
+.art.noimg img{display:none}.art.noimg .ph{display:grid}
+@media(max-width:640px){nav{flex-direction:column;align-items:flex-start;gap:14px}.navlinks{gap:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.masthead{text-align:center;padding:56px 0 18px;border-bottom:3px double var(--gold)}
+.masthead .issue{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:18px}
+.masthead h1{font-family:var(--display);font-weight:900;font-size:clamp(56px,13vw,128px);line-height:.9;letter-spacing:-.03em}
+.masthead p{font-family:var(--display);font-style:italic;color:var(--muted);font-size:18px;margin-top:14px}
+.cover{display:grid;grid-template-columns:1.15fr 1fr;gap:34px;align-items:center;padding:44px 0;border-bottom:1px solid var(--border);text-decoration:none;color:inherit}
+.cover .art{aspect-ratio:4/5;border-radius:3px;transition:transform .4s}
+.cover:hover .art{transform:scale(1.015)}
+.cover h2{font-family:var(--display);font-weight:900;font-size:clamp(34px,5vw,54px);line-height:1;margin:14px 0 16px;letter-spacing:-.01em}
+.cover:hover h2{color:var(--gold)}
+.cover .dek{font-family:var(--display);font-style:italic;color:var(--muted);font-size:20px;line-height:1.35}
+.cover .meta,.feat .meta{margin-top:20px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.label{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:40px 0 18px;display:flex;align-items:center;gap:14px}
+.label::after{content:"";flex:1;height:1px;background:var(--border)}
+.feat{display:grid;grid-template-columns:220px 1fr;gap:26px;align-items:center;text-decoration:none;color:inherit;padding-bottom:30px}
+.feat .art{aspect-ratio:1;border-radius:3px}.feat .art .ph{font-size:22px}
+.feat h3{font-family:var(--display);font-weight:700;font-size:clamp(26px,3.6vw,36px);line-height:1.05;margin:10px 0 10px}
+.feat:hover h3{color:var(--gold)}
+.feat .dek{font-family:var(--serif);color:var(--muted);font-size:17px}
+.editor{margin-top:30px;padding:26px 28px;background:var(--surface);border:1px solid var(--border);border-radius:4px;font-family:var(--serif);font-size:17px;color:#cfd1d5;line-height:1.7}
+.editor b{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:8px}
+@media(max-width:720px){.cover,.feat{grid-template-columns:1fr}.cover .art{aspect-ratio:4/3}.feat .art{aspect-ratio:16/9}}
+</style></head>
+<body><div class="wrap"><nav><div class="brand"><a class="logo" href="index.html">JS</a><b>Jonathan Sewe</b></div><div class="navlinks"><a href="index.html">Home</a><a href="resume.html">Resume</a><a href="projects.html">Projects</a><a class="active" href="writings.html">Writings</a><a href="#">Readings</a><a href="#">Other</a></div></nav>
+<header class="masthead">
+  <div class="issue"><span>Issue No. 01</span><span>Fall 2026</span><span>New York</span></div>
+  <h1>Writings</h1>
+  <p>Essays on literature, power, and the people who refuse to be what they were made into.</p>
+</header>
+<a class="cover" href="writings/the-burning-phoenix.html"><figure class="art "><img src="writings/img/burgos.jpg" alt="The Burning Phoenix Locked in a Doll, illustration" onerror="this.parentElement.classList.add('noimg')"><div class="ph">The Burning Phoenix Locked in a Doll</div></figure>
+  <div><span class="kicker">Cover story · Poetry · Calling</span><h2>The Burning Phoenix Locked in a Doll</h2>
+  <p class="dek">Breath, Fire, Potential, and the Name “Poet” in Julia de Burgos</p><div class="meta">By Jonathan Sewe · November 15, 2026 · 24 min read</div></div></a>
+<div class="label">Also in this issue</div>
+<a class="feat" href="writings/too-high-to-hate.html"><figure class="art "><img src="writings/img/marti.jpg" alt="Too High to Hate but Not to Despise, illustration" onerror="this.parentElement.classList.add('noimg')"><div class="ph">Too High to Hate but Not to Despise</div></figure>
+      <div><span class="kicker">Literature · Empire</span><h3>Too High to Hate but Not to Despise</h3>
+      <p class="dek">Two Altars, One Quarry, Same Blood in Martí’s “Political Prison in Cuba”</p><div class="meta">By Jonathan Sewe · October 11, 2026 · 11 min read</div></div></a>
+<div class="editor"><b>From the writer</b>These essays began in LIT 265, Urban Literature, with Professor Richard Perez at John Jay College. Each one opens with an image I directed with AI, then reads the text slowly, with the Bible, philosophy, and history beside it.</div>
+<footer><span class="mono">JONATHAN SEWE — NYC</span><span class="mono">2026</span></footer></div></body></html>
