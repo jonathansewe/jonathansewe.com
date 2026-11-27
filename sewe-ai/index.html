@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Hardening: only our own files, Google Fonts, and the Anthropic API may load/connect. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com; img-src 'self' data:; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>SEWE AI — Job Search Command Center</title>
+<meta name="description" content="Track job applications, see your pipeline, and match your resume to any job description with Claude. Runs entirely in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="/" title="Back to jonathansewe.com"><span class="logo">AI</span><span><b>SEWE AI</b><small>by Jonathan Sewe</small></span></a>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="tracker" aria-selected="true">Tracker</button>
+      <button class="tab" role="tab" data-tab="dashboard" aria-selected="false">Dashboard</button>
+      <button class="tab" role="tab" data-tab="matcher" aria-selected="false">AI Matcher</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ================= TRACKER ================= -->
+    <section class="panel" id="panel-tracker" role="tabpanel">
+      <h1>Applications</h1>
+      <p class="sub">Everything is saved in this browser only (localStorage). Export a CSV regularly as a backup.</p>
+      <div class="toolbar">
+        <button class="btn solid" id="addJob">+ Add job</button>
+        <input type="search" id="search" placeholder="Search company, title, location, notes…" aria-label="Search">
+        <select id="stageFilter" aria-label="Filter by stage"><option value="">All stages</option></select>
+        <span class="spacer"></span>
+        <button class="btn" id="exportCsv">Export CSV</button>
+        <button class="btn" id="importCsvBtn">Import CSV</button>
+        <input type="file" id="importCsv" accept=".csv,text/csv" hidden>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th data-sort="company">Company</th>
+            <th data-sort="title">Title</th>
+            <th data-sort="site">Site</th>
+            <th data-sort="location">Location</th>
+            <th data-sort="pay">Pay</th>
+            <th data-sort="date">Date</th>
+            <th data-sort="stage">Stage</th>
+            <th aria-label="Actions"></th>
+          </tr></thead>
+          <tbody id="jobRows"></tbody>
+        </table>
+        <div class="empty" id="emptyState" hidden>No applications yet. Click <b>+ Add job</b> or import a CSV.</div>
+      </div>
+      <p class="hint" id="countLine"></p>
+    </section>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="panel" id="panel-dashboard" role="tabpanel" hidden>
+      <h1>Pipeline dashboard</h1>
+      <p class="sub">Counts across every tracked application.</p>
+      <div class="tiles" id="tiles"></div>
+      <div class="seclabel">Breakdowns</div>
+      <div class="charts">
+        <div class="chart"><h3>By stage</h3><div class="bars" id="chartStage"></div></div>
+        <div class="chart"><h3>By pay range <span class="hint">(annualized midpoint; hourly × 2,080)</span></h3><div class="bars" id="chartPay"></div></div>
+        <div class="chart"><h3>By site</h3><div class="bars" id="chartSite"></div></div>
+        <div class="chart"><h3>By location</h3><div class="bars" id="chartLocation"></div></div>
+      </div>
+    </section>
+
+    <!-- ================= MATCHER ================= -->
+    <section class="panel" id="panel-matcher" role="tabpanel" hidden>
+      <h1>AI matcher</h1>
+      <p class="sub">Paste a job description and your resume. Claude scores the fit, lists the gaps, and drafts answers and a cover letter you can copy.</p>
+
+      <div class="card mb14">
+        <div class="row">
+          <div class="field">
+            <label for="apiKey">Anthropic API key</label>
+            <div class="keyrow">
+              <input type="password" id="apiKey" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+              <button class="btn" id="saveKey">Save</button>
+              <button class="btn danger" id="forgetKey">Forget</button>
+            </div>
+            <p class="hint mt6" id="keyState"></p>
+          </div>
+          <div class="field">
+            <label for="model">Model</label>
+            <select id="model">
+              <option value="claude-opus-5-5">Claude Opus 5.5 (best quality)</option>
+              <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (cheaper, fast)</option>
+              <option value="claude-haiku-5-5">Claude Haiku 5.5 (cheapest)</option>
+            </select>
+            <p class="hint mt6">Your key is stored only in this browser and sent only to api.anthropic.com. Usage bills to your Anthropic account.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="matchgrid">
+        <div class="card">
+          <div class="field">
+            <label for="jd">Job description</label>
+            <textarea id="jd" rows="14" placeholder="Paste the full job posting…"></textarea>
+          </div>
+          <div class="field">
+            <label for="questions">Application questions <span class="hint">(optional, one per line)</span></label>
+            <textarea id="questions" rows="4" placeholder="Why do you want to work here?&#10;Describe a project you're proud of."></textarea>
+          </div>
+          <div class="field">
+            <label for="linkJob">Link to a tracked job <span class="hint">(optional; lets you save the score to its notes)</span></label>
+            <select id="linkJob"><option value="">— none —</option></select>
+          </div>
+        </div>
+        <div class="card">
+          <div class="field">
+            <label for="resume">Your resume</label>
+            <textarea id="resume" rows="20" placeholder="Paste your resume as plain text…"></textarea>
+          </div>
+          <label class="checkrow"><input type="checkbox" id="rememberResume"> Remember resume in this browser</label>
+        </div>
+      </div>
+
+      <div class="toolbar mt14">
+        <button class="btn solid" id="runMatch">Analyze match</button>
+        <button class="btn" id="cancelMatch" hidden>Cancel</button>
+        <span class="status" id="matchStatus"></span>
+      </div>
+      <div id="matchError"></div>
+      <div class="result" id="matchResult" hidden></div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="mono">SEWE AI v1 — data stays in your browser</span>
+    <a class="mono" href="/">← jonathansewe.com</a>
+  </footer>
+</div>
+
+<!-- Add / edit dialog -->
+<dialog id="jobDialog">
+  <form method="dialog" id="jobForm">
+    <h2 id="dialogTitle">Add job</h2>
+    <input type="hidden" name="id">
+    <div class="row">
+      <div class="field"><label for="f-company">Company *</label><input id="f-company" name="company" required></div>
+      <div class="field"><label for="f-title">Title *</label><input id="f-title" name="title" required></div>
+    </div>
+    <div class="field"><label for="f-link">Link</label><input id="f-link" name="link" type="url" placeholder="https://…"></div>
+    <div class="row">
+      <div class="field"><label for="f-site">Site</label><input id="f-site" name="site" list="siteList" placeholder="LinkedIn, Indeed, company site…"></div>
+      <div class="field"><label for="f-location">Location</label><input id="f-location" name="location" list="locationList" placeholder="New York, NY / Remote"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="f-pay">Pay</label><input id="f-pay" name="pay" placeholder="$120k–$140k or $55/hr"></div>
+      <div class="field"><label for="f-date">Date applied</label><input id="f-date" name="date" type="date"></div>
+    </div>
+    <div class="field"><label for="f-stage">Stage</label><select id="f-stage" name="stage"></select></div>
+    <div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" name="notes" rows="4"></textarea></div>
+    <div class="dlgactions">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn solid" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+<datalist id="siteList"></datalist>
+<datalist id="locationList"></datalist>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
