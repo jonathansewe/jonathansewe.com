@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects — Jonathan Sewe</title>
+<meta name="description" content="Every project Jonathan Sewe is building, with live links and source code.">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0C0E;--surface:#15171B;--surface2:#1B1E23;--border:#262A30;
+    --text:#E9EAEC;--muted:#9BA1AB;
+    --gold:#CBA24C;--gold-ink:#0B0C0E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  .mono{font-family:'IBM Plex Mono',monospace}
+
+  nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--border);gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:36px;height:36px;border-radius:9px;background:var(--gold);color:var(--gold-ink);text-decoration:none;
+        display:grid;place-items:center;font-weight:700;font-size:16px;letter-spacing:-.02em}
+  .brand b{font-weight:600;font-size:15px}
+  .navlinks{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .navlinks a{color:var(--muted);text-decoration:none;font-size:14px;transition:color .15s}
+  .navlinks a:hover{color:var(--text)}
+  .navlinks a.active{color:var(--gold)}
+
+  .head{padding:50px 0 26px}
+  .head h1{font-size:clamp(30px,4.5vw,42px);font-weight:700;letter-spacing:-.03em;margin-bottom:10px}
+  .head p{color:var(--muted)}
+  .divider{height:1px;background:var(--gold);opacity:.5;margin:0 0 30px}
+
+  /* ---- list view ---- */
+  .list{display:flex;flex-direction:column;gap:10px}
+  .row{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;background:var(--surface);
+       border:1px solid var(--border);border-radius:14px;padding:18px 22px;text-decoration:none;color:inherit;
+       transition:transform .15s,border-color .15s}
+  .row:hover,.row:focus-visible{transform:translateY(-2px);border-color:var(--gold);outline:none}
+  .row h3{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:4px 0 2px}
+  .row p{font-size:14px;color:var(--muted)}
+  .tag{font-size:11px;letter-spacing:.04em;color:var(--gold);text-transform:uppercase}
+  .status{font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:999px;
+          border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+  .status.live{border-color:var(--gold);color:var(--gold)}
+
+  /* ---- detail view ---- */
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:22px}
+  .back:hover{color:var(--gold)}
+  .detail h2{font-size:clamp(28px,4vw,38px);font-weight:700;letter-spacing:-.02em;margin:8px 0 12px}
+  .detail .desc{color:var(--muted);font-size:16px;margin-bottom:18px;max-width:640px}
+  .stack{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
+  .stack span{font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:3px 9px}
+  .links{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .link{display:block;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;
+        text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+  .link:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .link b{display:block;font-weight:600;margin-bottom:2px}
+  .link small{color:var(--muted);font-size:13px;word-break:break-all}
+  .none{color:var(--muted);font-size:14px;border:1px dashed var(--border);border-radius:12px;padding:16px 18px}
+
+  footer{margin:56px 0 50px;padding-top:22px;border-top:1px solid var(--border);
+         color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media(max-width:640px){
+    nav{flex-direction:column;align-items:flex-start;gap:14px}
+    .navlinks{gap:16px}
+    .row{grid-template-columns:1fr}
+    .links{grid-template-columns:1fr}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand"><a class="logo" href="index.html">JS</a><b>Jonathan Sewe</b></div>
+    <div class="navlinks">
+      <a href="index.html">Home</a><a href="resume.html">Resume</a><a class="active" href="projects.html">Projects</a><a href="#">Writings</a><a href="#">Readings</a><a href="#">Other</a>
+    </div>
+  </nav>
+
+  <main id="app"></main>
+
+  <footer>
+    <span class="mono">JONATHAN SEWE — NYC</span>
+    <span class="mono">2026</span>
+  </footer>
+</div>
+
+<script>
+/* ====== ADD OR EDIT A PROJECT HERE ======
+   Copy one { ... } block, paste it, and change the fields.
+   - id:     short name used in the URL (projects.html#id). No spaces.
+   - status: "Live" or "In progress"
+   - links:  list of { label, url, note }. Leave [] if nothing is public yet. */
+const PROJECTS = [
+  {
+    id: "sewe-ai", title: "SEWE AI", tag: "AI", status: "Live",
+    summary: "Job-search command center: application tracker, pipeline dashboard, and a Claude-powered resume matcher.",
+    stack: ["JavaScript", "HTML/CSS", "Claude API"],
+    links: [
+      { label: "Open the app", url: "/sewe-ai/", note: "jonathansewe.com/sewe-ai" },
+      { label: "Source code", url: "https://github.com/jonathansewe/jonathansewe.com/tree/main/sewe-ai", note: "GitHub" },
+      { label: "Privacy policy", url: "/sewe-ai/privacy.html", note: "How your data is handled" }
+    ]
+  },
+  {
+    id: "sewe-ai-extension", title: "SEWE AI Extension", tag: "AI · Chrome", status: "Live",
+    summary: "One-click job saving from LinkedIn and Handshake, and autofill on Greenhouse, Lever and Workday forms. You still click Submit.",
+    stack: ["Chrome Extension", "JavaScript"],
+    links: [
+      { label: "Source code", url: "https://github.com/jonathansewe/Sewe-ai-extension", note: "GitHub" },
+      { label: "Companion app", url: "/sewe-ai/", note: "SEWE AI web app" }
+    ]
+  },
+  {
+    id: "lottery-economics", title: "Lottery Economics", tag: "Data", status: "Live",
+    summary: "What a $1 ticket really pays back, from exact odds and real NY draw data.",
+    stack: ["Data analysis", "JavaScript"],
+    links: [
+      { label: "Open the site", url: "https://lottery.jonathansewe.com", note: "lottery.jonathansewe.com" },
+      { label: "Source code", url: "https://github.com/jonathansewe/lottery-economics", note: "GitHub" }
+    ]
+  },
+  {
+    id: "sewe-finance", title: "SEWE Finance", tag: "Finance", status: "In progress",
+    summary: "Personal finance app, built by hand milestone by milestone.",
+    stack: [],
+    links: [
+      { label: "Source code", url: "https://github.com/jonathansewe/sewe-finance", note: "GitHub" }
+    ]
+  },
+  {
+    id: "world-globe", title: "World Globe", tag: "Data · Maps", status: "In progress",
+    summary: "Interactive globe: news, elected officials, borders through history, population data.",
+    stack: [],
+    links: [
+      { label: "Source code", url: "https://github.com/jonathansewe/World_globe", note: "GitHub" }
+    ]
+  },
+  {
+    id: "fedsignal", title: "FedSignal", tag: "Fintech", status: "In progress",
+    summary: "Fintech project built with my Bloomberg mentorship.",
+    stack: [],
+    links: []
+  },
+  {
+    id: "siem", title: "SIEM", tag: "Security", status: "Live",
+    summary: "Security event platform ingesting alerts from 13+ vendor tools. Built during my AI Lab internship at Fisher Brothers.",
+    stack: ["TypeScript", "React", "Node.js", "PostgreSQL"],
+    links: []
+  },
+  {
+    id: "concurrency-sim", title: "Concurrency simulation", tag: "Systems", status: "Live",
+    summary: "Multithreaded C++/OpenMP sim with a test-and-set spinlock to prevent race conditions.",
+    stack: ["C++", "OpenMP"],
+    links: []
+  }
+];
+
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const statusPill = s => `<span class="status ${s === "Live" ? "live" : ""}">${esc(s)}</span>`;
+
+function renderList() {
+  document.title = "Projects — Jonathan Sewe";
+  app.innerHTML = `
+    <div class="head"><h1>Projects</h1><p>Everything I'm building. Click a project to see its links.</p></div>
+    <div class="divider"></div>
+    <div class="list">
+      ${PROJECTS.map(p => `
+        <a class="row" href="#${esc(p.id)}">
+          <div><span class="tag">${esc(p.tag)}</span><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></div>
+          ${statusPill(p.status)}
+        </a>`).join("")}
+    </div>`;
+}
+
+function renderDetail(p) {
+  document.title = p.title + " — Jonathan Sewe";
+  const external = u => /^https?:/.test(u) ? ' target="_blank" rel="noopener"' : "";
+  app.innerHTML = `
+    <div class="head detail">
+      <a class="back" href="#">← All projects</a>
+      <div><span class="tag">${esc(p.tag)}</span> ${statusPill(p.status)}</div>
+      <h2>${esc(p.title)}</h2>
+      <p class="desc">${esc(p.summary)}</p>
+      ${p.stack.length ? `<div class="stack">${p.stack.map(s => `<span class="mono">${esc(s)}</span>`).join("")}</div>` : ""}
+    </div>
+    <div class="divider"></div>
+    ${p.links.length
+      ? `<div class="links">${p.links.map(l => `
+          <a class="link" href="${esc(l.url)}"${external(l.url)}><b>${esc(l.label)} ↗</b><small>${esc(l.note || l.url)}</small></a>`).join("")}</div>`
+      : `<div class="none">No public links yet. Coming soon.</div>`}`;
+}
+
+function route() {
+  const id = location.hash.slice(1);
+  const p = PROJECTS.find(x => x.id === id);
+  p ? renderDetail(p) : renderList();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body></html>
