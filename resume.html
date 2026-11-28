@@ -40,7 +40,7 @@
   .r-title{margin-top:12px;color:var(--muted);font-size:clamp(14px,2vw,16px)}
   .r-title b{color:var(--gold);font-weight:500}
   .r-contact{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px 20px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted)}
-  .r-contact a{transition:color .15s}
+  .r-contact a{color:inherit;text-decoration:none;transition:color .15s}
   .r-contact a:hover{color:var(--gold)}
   .btn-dl{margin-top:22px;display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--gold-ink);
           font-weight:600;font-size:14px;padding:11px 20px;border-radius:9px;text-decoration:none;transition:transform .12s}
@@ -107,9 +107,10 @@
   <header class="r-head">
     <div class="r-eyebrow">Résumé</div>
     <h1>Jonathan Sewe</h1>
-    <p class="r-title"><b>AI / Software Engineer</b> &nbsp;·&nbsp; CS &amp; Information Security · Economics Minor &nbsp;·&nbsp; Bilingual English &amp; French</p>
+    <p class="r-title"><b>Software Engineering</b> &nbsp;·&nbsp; Fintech and Applied AI &nbsp;·&nbsp; Bilingual English &amp; French</p>
     <div class="r-contact">
       <a href="mailto:Jonathan.asewe@gmail.com">Jonathan.asewe@gmail.com</a>
+      <a href="https://linkedin.com/in/jonathan-sewe" target="_blank" rel="noopener">linkedin.com/in/jonathan-sewe</a>
       <a href="https://github.com/jonathansewe" target="_blank" rel="noopener">github.com/jonathansewe</a>
       <a href="https://jonathansewe.com/" target="_blank" rel="noopener">jonathansewe.com</a>
       <span>New York, NY</span>
@@ -126,30 +127,21 @@
     <aside>
       <div class="block">
         <h2>Technical Skills</h2>
-        <div class="sk"><div class="l">Languages</div><div class="v">C++, Java, JavaScript, SQL, TypeScript</div></div>
-        <div class="sk"><div class="l">Web &amp; Data</div><div class="v">React, Node.js, PostgreSQL</div></div>
-        <div class="sk"><div class="l">Tools</div><div class="v">Git / GitHub</div></div>
-        <div class="sk"><div class="l">Concepts</div><div class="v">Data Structures &amp; Algorithms, Operating Systems</div></div>
-      </div>
-
-      <div class="block">
-        <h2>Certifications</h2>
-        <div class="cert"><span class="n">CompTIA Network+</span><span class="s">Exp. Oct 2026</span></div>
-        <div class="cert"><span class="n">Google Cybersecurity</span><span class="s">Exp. Aug 2026</span></div>
-        <div class="cert"><span class="n">AWS Cloud Practitioner</span><span class="s">Exp. Dec 2026</span></div>
+        <div class="sk"><div class="l">Languages</div><div class="v">Python, TypeScript, JavaScript, SQL, C++, Java</div></div>
+        <div class="sk"><div class="l">Tools</div><div class="v">React, Node.js, PostgreSQL, Docker, Git, GitHub Actions, Cloudflare Pages, Claude Code, Codex</div></div>
       </div>
 
       <div class="block edu">
         <h2>Education</h2>
-        <div class="school">John Jay College (CUNY)</div>
+        <div class="school">John Jay College of Criminal Justice (CUNY)</div>
         <div class="deg">B.S. Computer Science &amp; Information Security · Minor: Economics</div>
         <div class="dt">Expected 05/2027 · New York, NY</div>
-        <div class="cw"><b>Relevant coursework:</b> Operating Systems, Data Structures, Linux, Process Synchronization, Systems Design</div>
+        <div class="cw"><b>Coursework:</b> Data Structures in C++, Object Oriented Programming, Discrete Mathematics, Labor Economics</div>
       </div>
 
       <div class="block">
         <h2>Languages</h2>
-        <div class="lang">English <span>(Native)</span> · French <span>(Native)</span></div>
+        <div class="lang">English <span>(Native/Bilingual)</span> · French <span>(Native/Bilingual)</span></div>
       </div>
     </aside>
 
@@ -157,88 +149,114 @@
     <main>
       <div class="block">
         <h2>Profile</h2>
-        <p class="profile">Computer science and information-security student who builds real software across security, data, and AI, backed by an economics minor and an interest in fintech. Built a SIEM at Fisher Brothers' AI Lab that ingests, scores, and routes alerts from 13+ security tools into a single, auditable source of truth. Drawn to systems that stay correct under pressure: clear state, honest failure handling, and actions you can trace.</p>
-      </div>
-
-      <div class="block">
-        <h2>Experience</h2>
-
-        <!-- Fisher Brothers -->
-        <div class="job">
-          <div class="job-top">
-            <div><span class="job-role">AI Lab Intern</span> · <span class="job-org">Fisher Brothers</span></div>
-            <div class="job-date">Jun 2026 – Aug 2026</div>
-          </div>
-          <ul>
-            <li>Built a SIEM in TypeScript, React, and Node/PostgreSQL that ingests, normalizes, scores, and routes alerts from 13+ security tools through a staged pipeline, replacing 13 disconnected views with a single source of truth.</li>
-            <li>Automated the scoring and routing that analysts had done by hand, standardizing how alerts were prioritized and cutting manual triage time.</li>
-            <li>Built accuracy and audit controls throughout: every outbound action passes through one audited gateway, missing data is flagged instead of guessed, and each step is logged for full traceability.</li>
-            <li>Presented the finished tool to the CTO and senior staff, then shipped a revised version based on their feedback.</li>
-          </ul>
-        </div>
-
-        <!-- T-Mobile -->
-        <div class="job">
-          <div class="job-top">
-            <div><span class="job-role">Mobile Sales Expert</span> · <span class="job-org">T-Mobile</span></div>
-            <div class="job-date">Mar 2026 – Jun 2026</div>
-          </div>
-          <ul>
-            <li>Consistently met and exceeded individual sales and revenue targets in a fast-paced, high-volume retail environment.</li>
-            <li>Processed payments and account transactions with strict accuracy and kept clean, compliant records in line with company and financial-handling procedures.</li>
-            <li>Handled difficult customers with professionalism across in-person, phone, and email channels, escalating complex cases through the correct channels for timely follow-up.</li>
-          </ul>
-        </div>
-
-        <!-- McDonald's -->
-        <div class="job">
-          <div class="job-top">
-            <div><span class="job-role">Manager</span> · <span class="job-org">McDonald's</span></div>
-            <div class="job-date">Oct 2024 – Mar 2026</div>
-          </div>
-          <ul>
-            <li>Created a welcoming customer experience in a high-volume environment by resolving issues quickly and maintaining friendly, accurate service.</li>
-            <li>Coached team members on service quality, communication, and customer interaction.</li>
-            <li>Supported customers with orders and in-store technology/POS processes during peak periods.</li>
-          </ul>
-        </div>
-
-        <!-- Wells Fargo -->
-        <div class="job">
-          <div class="job-top">
-            <div><span class="job-role">Bank Teller</span> · <span class="job-org">Wells Fargo</span></div>
-            <div class="job-date">Jan 2022 – Mar 2022</div>
-          </div>
-          <ul>
-            <li>Built trust with customers by explaining transactions clearly and handling sensitive financial information with accuracy.</li>
-            <li>Helped customers navigate routine banking needs while maintaining compliance and service standards.</li>
-            <li>Identified irregular transaction activity and escalated concerns appropriately, helping prevent a $5K fraud attempt.</li>
-          </ul>
-        </div>
+        <p class="profile">Computer Science student graduating in May 2027 with an Economics minor, building financial software end to end. Built a data platform at the Fisher Brothers AI Lab that unified 13+ tools into one ranked feed. Now building SEWE Finance, a personal finance web app, and FedSignal, a Federal Reserve speech analysis tool. Brings banking experience from Wells Fargo, sales results from T-Mobile, and seven years of live English to French interpreting.</p>
       </div>
 
       <div class="block">
         <h2>Projects</h2>
         <div class="job">
           <div class="job-top">
-            <div><span class="job-role">Concurrency / Data Protection</span> · <span class="job-org">OpenMP</span></div>
-            <div class="job-date">Jun 2025 – Aug 2025</div>
+            <div><span class="job-role">SEWE Finance (in development)</span> · <span class="job-org">Python, TypeScript, Docker, GitHub Actions</span></div>
+            <div class="job-date">Nov 2026 – Present</div>
           </div>
-          <p class="proj-desc">Built a multithreaded simulation using OpenMP and a test-and-set spinlock to prevent race conditions and protect shared data; analyzed performance tradeoffs under concurrent load.</p>
+          <ul>
+            <li>Building a read only personal finance web app in English, French, and Spanish, with dark and light themes.</li>
+            <li>Designed the API, database, and containerized setup, with automated tests and continuous integration on every pull request.</li>
+            <li>Implemented authentication and security, including two factor login (TOTP).</li>
+            <li>Wrote and revised a technical spec through three versions, adding security fixes before writing code.</li>
+          </ul>
         </div>
-        <!-- Copy the .job block above to add more projects. -->
+        <div class="job">
+          <div class="job-top">
+            <div><span class="job-role">FedSignal (in development)</span></div>
+            <div class="job-date">Nov 2026 – Present</div>
+          </div>
+          <ul>
+            <li>Building a tool that scores Federal Reserve speeches against market expectations to estimate the odds of the next rate move, backtested on real market data, with a Bloomberg mentor.</li>
+          </ul>
+        </div>
+        <div class="job">
+          <div class="job-top">
+            <div><span class="job-role">Jonathansewe.com</span> · <span class="job-org">HTML, CSS, JavaScript, Cloudflare</span></div>
+            <div class="job-date">Oct 2026 – Nov 2026</div>
+          </div>
+          <ul>
+            <li>Designed and launched a personal portfolio site on a custom domain, with automatic deployment from GitHub to Cloudflare Pages.</li>
+          </ul>
+        </div>
       </div>
 
       <div class="block">
-        <h2>Community Leadership &amp; Service</h2>
+        <h2>Experience</h2>
         <div class="job">
           <div class="job-top">
-            <div><span class="job-role">Class Commander</span> · <span class="job-org">AFJROTC</span></div>
-            <div class="job-date">Sep 2016 – Jun 2020</div>
+            <div><span class="job-role">AI App Engineer (Internship)</span> · <span class="job-org">Fisher Brothers</span></div>
+            <div class="job-date">Jun 2026 – Aug 2026</div>
           </div>
           <ul>
-            <li>Served as Class Commander for four years, leading peers, reinforcing accountability, and helping maintain team standards.</li>
-            <li>Recognized with the MVP award for leadership, consistency, and contribution to the program.</li>
+            <li>Built a platform in TypeScript, React, Node.js, and PostgreSQL that pulls data from 13+ tools, scores each item, and routes it to the right person, replacing 13 separate views with one source of truth.</li>
+            <li>Automated the prioritization analysts had done by hand, turning raw data into ranked recommendations.</li>
+            <li>Presented the tool to the CTO and senior staff, gathered their feedback, and shipped a revised version.</li>
+          </ul>
+        </div>
+        <div class="job">
+          <div class="job-top">
+            <div><span class="job-role">Mobile Expert</span> · <span class="job-org">T-Mobile USA</span></div>
+            <div class="job-date">Mar 2026 – Jun 2026</div>
+          </div>
+          <ul>
+            <li>Met and exceeded individual sales and revenue targets while processing payments and account transactions accurately.</li>
+          </ul>
+        </div>
+        <div class="job">
+          <div class="job-top">
+            <div><span class="job-role">Shift Manager</span> · <span class="job-org">McDonald's</span></div>
+            <div class="job-date">Oct 2024 – Mar 2026</div>
+          </div>
+          <ul>
+            <li>Directed daily operations for a team of 15+ employees, managing workflows, documentation, and procedural compliance in a high-volume environment.</li>
+            <li>Communicated technical processes clearly to non-technical team members and maintained confidentiality across payment and customer data.</li>
+          </ul>
+        </div>
+        <div class="job">
+          <div class="job-top">
+            <div><span class="job-role">Bank Teller</span> · <span class="job-org">Wells Fargo</span></div>
+            <div class="job-date">Jan 2022 – Mar 2022</div>
+          </div>
+          <ul>
+            <li>Processed transactions under strict security and compliance protocols; flagged a fraudulent $5,000 check within weeks of hire by following verification procedures carefully.</li>
+            <li>Escalated anomalies through proper triage channels and maintained secure handling of sensitive financial information in a regulated environment.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Leadership &amp; Community</h2>
+        <div class="job">
+          <div class="job-top">
+            <div><span class="job-role">Live Interpreter, English to French</span> · <span class="job-org">Bethel Church</span></div>
+            <div class="job-date">Jan 2016 – Jul 2022</div>
+          </div>
+          <ul>
+            <li>Interpreted twice weekly at least 3 hour sessions for audiences of 50 to 100+.</li>
+          </ul>
+        </div>
+        <div class="job">
+          <div class="job-top">
+            <div><span class="job-role">First Lieutenant &amp; MVP</span> · <span class="job-org">AFJROTC</span></div>
+            <div class="job-date">Oct 2018 – Jul 2020</div>
+          </div>
+          <ul>
+            <li>Recognized as MVP for leadership performance and initiative in a structured, disciplined environment.</li>
+          </ul>
+        </div>
+        <div class="job">
+          <div class="job-top">
+            <div><span class="job-role">Secretary</span> · <span class="job-org">BuildOn</span></div>
+            <div class="job-date">Sep 2016 – Oct 2018</div>
+          </div>
+          <ul>
+            <li>Managed records, communications, and logistics across 270+ hours of community service.</li>
           </ul>
         </div>
       </div>
