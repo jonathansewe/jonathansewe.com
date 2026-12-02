@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FedSignal: how it works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: a research terminal, calm and exact; it says what is built and what is not.
+   IDEA: a Fed decision-day ticket: expectation in, statement at 14:00, yield reading out, verdict.
+   PICTURE: a live two-day 2-year-yield chart with the 14:00 statement marker and the move in bps.
+   COLOUR/TYPE: ink ground, gold accent (matches jonathansewe.com), red = yield up, blue = yield down. Space Grotesk + Inter.
+   LAYOUT: title, then the working model, then the pipeline, the sample, status, roadmap, questions. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5ef,#0c0e13);--panel:light-dark(#ffffff,#151922);--line:light-dark(#dcd6c8,#262b37);--ink:light-dark(#16181d,#ece8dd);--mute:light-dark(#5d5f66,#9a9caa);--gold:light-dark(#9a7413,#d4ad3b);--up:light-dark(#c2402a,#ef7a5f);--dn:light-dark(#1f64b8,#6aa8ef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:18px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.small{font-size:13px}.gold{color:var(--gold)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+.nb{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(34px,5vw,52px);margin-bottom:.25em}
+.top .q{font-size:clamp(17px,2vw,20px);max-width:62ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;background:var(--panel)}
+.chip b{color:var(--gold);font-weight:600}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:20px;font-size:14px}
+.nav a{color:var(--mute);text-decoration:none;border-bottom:1px solid transparent}.nav a:hover,.nav a:focus-visible{color:var(--ink);border-color:var(--gold)}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>FedSignal <span class="gold">·</span> how it works</h1>
+  <p class="q">When the Fed releases its policy statement at 2:00 PM ET, how far does the 2-year Treasury yield move by the next daily reading (about 3:30 PM ET), and did the market see it coming?</p>
+  <div class="chips">
+    <span class="chip"><b>P0</b> feasibility: done</span>
+    <span class="chip"><b>P1</b> skeleton: in review, 17 tests passing, CI green</span>
+    <span class="chip"><b>POC</b> due Dec 31, 2026</span>
+    <span class="chip">No trade advice. No automated trading.</span>
+  </div>
+  <nav class="nav scroll"><a href="#model">Interactive model</a><a href="#pipeline">Pipeline</a><a href="#sample">The 8 events</a><a href="#status">What's built</a><a href="#next">Next</a><a href="#ask">Questions</a></nav>
+</div></header>
+
+<style>
+.model{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.presets button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.presets button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.f{display:grid;gap:4px;margin-bottom:14px}.f label{font-size:14px;font-weight:600}
+.f .row{display:flex;gap:10px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--gold);min-height:44px}
+input[type=number],select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.big{font-family:"Space Grotesk",sans-serif;font-size:clamp(28px,4vw,44px);font-weight:700;line-height:1}
+.lab{font-size:13px;color:var(--mute)}
+.verdict{border-left:3px solid var(--gold);padding:10px 14px;background:var(--bg);border-radius:0 10px 10px 0;margin-top:12px}
+#chart{min-height:300px}
+@media(max-width:860px){.model{grid-template-columns:minmax(0,1fr)}.out{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="band" id="model"><div class="wrap">
+  <h2>The model, running on a decision day</h2>
+  <p class="mute small">Synthetic example. These numbers are made up to show the logic. No real yields from the 8-event test sample have been loaded or looked at yet (that's on purpose, to avoid hindsight bias).</p>
+  <div class="model">
+    <div class="card">
+      <div class="presets" role="group" aria-label="Scenarios">
+        <button data-p="0">Priced-in cut</button><button data-p="1">Hawkish cut</button><button data-p="2">Surprise hold</button><button data-p="3">Model miss</button>
+      </div>
+      <div class="f"><label for="pc">1 · Before: market odds of a rate cut</label>
+        <div class="row"><input type="range" id="pc" min="0" max="100" step="5"><span id="pcv" class="nb"></span></div>
+        <span class="lab">Placeholder input. The real expectation proxy is still to be chosen.</span></div>
+      <div class="two">
+        <div class="f"><label for="dec">2 · Fed decision</label><select id="dec"><option value="-1">Cut</option><option value="0">Hold</option></select></div>
+        <div class="f"><label for="tone">Statement tone</label><select id="tone"><option value="-0.5">Dovish</option><option value="0">Neutral</option><option value="0.5">Hawkish</option></select></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="y0">3 · 2Y yield, day before (%)</label><input type="number" id="y0" step="0.01" inputmode="decimal"></div>
+        <div class="f"><label for="y1">2Y yield, decision day (%)</label><input type="number" id="y1" step="0.01" inputmode="decimal"></div>
+      </div>
+      <p class="lab">Both readings are Treasury's daily close, taken "at or near" 3:30 PM ET. Never treated as an exact time.</p>
+    </div>
+    <div class="card">
+      <div class="out">
+        <div><div class="lab">Surprise score</div><div class="big" id="s"></div><div class="lab" id="sd"></div></div>
+        <div><div class="lab">Model expects 2Y to</div><div class="big" id="ex"></div></div>
+        <div><div class="lab">Observed move</div><div class="big" id="mv"></div><div class="lab">basis points (1 bp = 0.01%)</div></div>
+      </div>
+      <div class="fig" id="chart"><svg id="sv" role="img" aria-label="2-year yield on the day before and the decision day"></svg></div>
+      <div class="verdict" id="vd"></div>
+    </div>
+  </div>
+  <details class="card" style="margin-top:18px"><summary><b>The logic in 4 lines</b></summary>
+    <ol>
+      <li>What the market expected = cut odds × (−1) + hold odds × 0.</li>
+      <li>Surprise = what the Fed did − what the market expected + tone (dovish −0.5, hawkish +0.5).</li>
+      <li>Surprise above +0.15 means "more hawkish than priced", so yields should rise. Below −0.15, they should fall. In between, no call.</li>
+      <li>Move = (decision-day yield − day-before yield) × 100, in bps. A move under 3 bps is treated as noise.</li>
+    </ol>
+    <p class="small mute">The thresholds (0.15, 3 bps) and the tone weights are placeholders. The real rules get written and locked before any real data is scored.</p>
+  </details>
+</div></section>
+
+<style>
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.step h3{font-size:16px}.step p{margin:0;font-size:14px;color:var(--mute)}
+.step .t{font-family:"Space Grotesk",sans-serif;color:var(--gold);font-weight:700;font-size:20px}
+@media(max-width:900px){.pipe{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:520px){.pipe{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="pipeline" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <h2>Pipeline: from Fed text to a scorecard</h2>
+  <div class="pipe">
+    <div class="step"><div class="t">Day −1</div><h3>Expectation</h3><p>What the market priced before the meeting, plus the 2Y yield at the day-before close.</p></div>
+    <div class="step"><div class="t">14:00 ET</div><h3>Statement</h3><p>FOMC statement released. The decision and tone get scored by rules written down in advance.</p></div>
+    <div class="step"><div class="t">~15:30 ET</div><h3>Reading</h3><p>Treasury's daily 2Y reading. Time zones (EST/EDT) and market holidays are handled and tested.</p></div>
+    <div class="step"><div class="t">Δ bps</div><h3>Move</h3><p>Exact decimal math, never floating point. 3.57% → 3.65% = +8 bps.</p></div>
+    <div class="step"><div class="t">Verdict</div><h3>Scorecard</h3><p>Did the surprise call the direction? A hit/miss per event, with honest uncertainty.</p></div>
+  </div>
+  <p class="small mute" style="margin-top:14px">Known limitation: with one reading per day, the window also catches the morning before 2:00 PM. Intraday data would fix that but is out of scope for the POC.</p>
+</div></section>
+
+<style>table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}.pend{color:var(--mute)}</style>
+<section class="band" id="sample"><div class="wrap">
+  <h2>The test sample: 8 real FOMC statements, results pending</h2>
+  <p class="mute">Dates and links checked against federalreserve.gov in P0. The result columns stay empty until the scoring rules are locked.</p>
+  <table class="stack"><thead><tr><th>Event</th><th>Release (ET)</th><th>Source</th><th>2Y move</th><th>Verdict</th></tr></thead><tbody id="ev"></tbody></table>
+</div></section>
+
+<style>.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}.grid2 ul{margin:0;padding-left:1.1em}.grid2 li{margin-bottom:6px}@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="status" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap grid2">
+  <div><h2>What's built</h2><ul>
+    <li><b>P0 feasibility (done):</b> 8 FOMC dates and links verified, Treasury timing (~3:30 PM reading, usually published by ~6 PM) and its CSV format confirmed, holidays and early closes checked, data rights reviewed.</li>
+    <li><b>P1 skeleton (in review):</b> Python package, exact basis-point calculator, time-zone tests, secret scanning (Gitleaks), CI on GitHub. 17 tests passing.</li>
+    <li><b>Governance:</b> plan baseline signed, decisions logged, every PR reviewed and explained back by me before merge.</li>
+  </ul></div>
+  <div id="next"><h2>Next, to Dec 31</h2><ul>
+    <li>Merge P1 after my teach-back.</li>
+    <li>Event calendar + time alignment (EST/EDT, holidays).</li>
+    <li>Yield loading and window alignment, tested on synthetic data first.</li>
+    <li>Hawkish/dovish scoring rules, written and locked before seeing results.</li>
+    <li>End-to-end run on the 8 events, then a write-up of the limits.</li>
+    <li>Later: live speeches, CEO calls, fact-checking.</li>
+  </ul></div>
+</div></section>
+
+<section class="band" id="ask"><div class="wrap">
+  <h2>Three questions for you</h2>
+  <ol style="font-size:17px;max-width:70ch">
+    <li>What measure of market expectation would a Bloomberg desk trust (fed funds futures, OIS), and what's the closest one I can get from free data?</li>
+    <li>Is the 2-year yield the right first outcome to measure, or would you start with something else?</li>
+    <li>For the January demo, what result would make this worth showing to a hiring manager?</li>
+  </ol>
+  <p class="small mute">Jonathan Sewe · jonathansewe.com · Built with public data only.</p>
+</div></section>
+
+<script>
+{
+const P=[
+ {n:"Priced-in cut",pc:95,dec:"-1",tone:"0",y0:"3.57",y1:"3.55"},
+ {n:"Hawkish cut",pc:90,dec:"-1",tone:"0.5",y0:"3.50",y1:"3.58"},
+ {n:"Surprise hold",pc:70,dec:"0",tone:"0",y0:"3.60",y1:"3.71"},
+ {n:"Model miss",pc:10,dec:"0",tone:"-0.5",y0:"3.62",y1:"3.66"}];
+const E=[["Baseline","2025-10-29 14:00 EDT","20251029"],["Core 1","2025-12-10 14:00 EST","20251210"],["Core 2","2026-01-28 14:00 EST","20260128"],["Core 3","2026-03-18 14:00 EDT","20260318"],["Core 4","2026-04-29 14:00 EDT","20260429"],["Core 5","2026-06-17 14:00 EDT","20260617"],["Core 6","2026-07-29 14:00 EDT","20260729"],["Core 7","2026-09-16 14:00 EDT","20260916"],["Core 8","2026-10-28 14:00 EDT","20261028"]];
+const $=id=>document.getElementById(id);
+$("ev").innerHTML=E.map(e=>`<tr><td>${e[0]}</td><td class="nb">${e[1]}</td><td><a class="gold" href="https://www.federalreserve.gov/newsevents/pressreleases/monetary${e[2]}a.htm">Fed statement</a></td><td class="pend">${e[0]==="Baseline"?"reference":"pending"}</td><td class="pend">${e[0]==="Baseline"?"":"pending"}</td></tr>`).join("");
+const els=["pc","dec","tone","y0","y1"];
+const btns=[...document.querySelectorAll(".presets button")];
+function load(i){const p=P[i];$("pc").value=p.pc;$("dec").value=p.dec;$("tone").value=p.tone;$("y0").value=p.y0;$("y1").value=p.y1;btns.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));run()}
+const hund=v=>Math.round(parseFloat(v)*100);
+let st={};
+function run(){
+  const pc=+$("pc").value;$("pcv").textContent=pc+"%";
+  const exp=-(pc/100),dec=+$("dec").value,tone=+$("tone").value;
+  const s=Math.round((dec-exp+tone)*100)/100;
+  const call=s>0.15?1:s<-0.15?-1:0;
+  const a=hund($("y0").value),b=hund($("y1").value);
+  const ok=Number.isFinite(a)&&Number.isFinite(b);
+  const bps=ok?b-a:NaN;
+  const obs=!ok?null:Math.abs(bps)<3?0:Math.sign(bps);
+  $("s").textContent=(s>0?"+":"")+s.toFixed(2);
+  $("sd").textContent=s>0.15?"more hawkish than priced":s<-0.15?"more dovish than priced":"about as priced";
+  $("ex").textContent=call===1?"Rise ▲":call===-1?"Fall ▼":"Stay flat";
+  $("ex").style.color=call===1?"var(--up)":call===-1?"var(--dn)":"var(--ink)";
+  $("mv").textContent=ok?(bps>0?"+":"")+bps:"–";
+  $("mv").style.color=!ok?"":bps>0?"var(--up)":bps<0?"var(--dn)":"var(--ink)";
+  let v;
+  if(!ok)v="Enter both yields to score this event.";
+  else if(call===0&&obs===0)v="<b>Hit:</b> no surprise, and the yield barely moved. The market had already priced the decision in.";
+  else if(obs===0)v=`<b>No call:</b> the model expected a move, but ${bps} bps is inside the 3 bp noise band.`;
+  else if(call===0)v="<b>Miss:</b> the model saw no surprise, but the yield moved. Something else drove it (data, the press conference, the morning before 2 PM).";
+  else if(call===obs)v=`<b>Hit:</b> the surprise pointed the right way, and the 2Y moved ${bps>0?"+":""}${bps} bps.`;
+  else v=`<b>Miss:</b> the model expected a ${call>0?"rise":"fall"}, but the 2Y moved ${bps>0?"+":""}${bps} bps. Misses get logged, not hidden.`;
+  $("vd").innerHTML=v;
+  st={a:a/100,b:b/100,ok,bps};draw();
+}
+const sv=$("sv");
+function draw(){
+  const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  const sm=W<520,L=sm?40:52,R=16,T=20,B=40;
+  if(!st.ok){sv.innerHTML="";return}
+  const lo=Math.min(st.a,st.b)-0.08,hi=Math.max(st.a,st.b)+0.08;
+  const x=h=>L+(W-L-R)*(h-9)/(41-9);
+  const y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const x0=x(15.5),x1=x(24+15.5),xs=x(24+14);
+  const col=st.bps>0?"var(--up)":st.bps<0?"var(--dn)":"var(--mute)";
+  let g="";
+  for(let i=0;i<=3;i++){const v=lo+(hi-lo)*i/3;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toFixed(2)}%</text>`}
+  g+=`<rect x="${x(24+9)}" y="${T}" width="${xs-x(24+9)}" height="${H-T-B}" fill="var(--gold)" opacity=".06"/>`;
+  g+=`<line x1="${xs}" x2="${xs}" y1="${T}" y2="${H-B}" stroke="var(--gold)" stroke-dasharray="4 4"/><text x="${xs-6}" y="${T+12}" text-anchor="end" font-size="12" fill="var(--gold)">${sm?"14:00":"Statement 14:00"}</text>`;
+  g+=`<line x1="${x0}" y1="${y(st.a)}" x2="${x1}" y2="${y(st.b)}" stroke="${col}" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>`;
+  g+=`<circle cx="${x0}" cy="${y(st.a)}" r="6" fill="var(--ink)"/><circle cx="${x1}" cy="${y(st.b)}" r="7" fill="${col}"/>`;
+  g+=`<text x="${x1-10}" y="${y(st.b)+(st.b>=st.a?-12:20)}" text-anchor="end" font-size="14" font-weight="700" fill="${col}">${st.bps>0?"+":""}${st.bps} bps</text>`;
+  g+=`<text x="${x0}" y="${H-B+18}" text-anchor="middle" font-size="12" fill="var(--mute)">${sm?"Day −1":"Day before · ~15:30"}</text><text x="${x1}" y="${H-B+18}" text-anchor="end" font-size="12" fill="var(--mute)">${sm?"Day 0":"Decision day · ~15:30"}</text>`;
+  if(!sm)g+=`<text x="${(x0+xs)/2}" y="${H-B+32}" text-anchor="middle" font-size="11" fill="var(--mute)">only two readings per window; the path between them is unknown</text>`;
+  sv.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(sv);
+els.forEach(id=>$(id).addEventListener("input",()=>{btns.forEach(b=>b.setAttribute("aria-pressed","false"));run()}));
+btns.forEach((b,i)=>b.addEventListener("click",()=>load(i)));
+load(1);
+}
+</script>
+</body>
+</html>
