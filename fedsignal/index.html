@@ -49,7 +49,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
     <span class="chip"><b>POC</b> due Dec 31, 2026</span>
     <span class="chip">No trade advice. No automated trading.</span>
   </div>
-  <nav class="nav scroll"><a href="#model">Interactive model</a><a href="#pipeline">Pipeline</a><a href="#sample">The 8 events</a><a href="#status">What's built</a><a href="#next">Next</a><a href="#ask">Questions</a></nav>
+  <nav class="nav scroll"><a href="#model">Interactive model</a><a href="#speak">Speak like the Fed</a><a href="#pipeline">Pipeline</a><a href="#sample">The 8 events</a><a href="#status">What's built</a><a href="#next">Next</a><a href="#ask">Questions</a></nav>
 </div></header>
 
 <style>
@@ -111,6 +111,50 @@ input[type=number],select{font:inherit;font-size:16px;min-height:44px;padding:0 
     </ol>
     <p class="small mute">The thresholds (0.15, 3 bps) and the tone weights are placeholders. The real rules get written and locked before any real data is scored.</p>
   </details>
+</div></section>
+
+<style>
+.spk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.mic{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.mic button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.mic #rec{background:var(--gold);color:#111;border-color:var(--gold);font-weight:600}
+.mic #rec.on{background:var(--up);border-color:var(--up);color:#fff}
+textarea{width:100%;min-height:150px;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.gauge{position:relative;height:16px;border-radius:999px;background:linear-gradient(90deg,var(--dn),var(--line) 50%,var(--up));margin:14px 0 6px}
+.gauge i{position:absolute;top:-6px;width:4px;height:28px;border-radius:2px;background:var(--ink);transform:translateX(-2px);transition:left .4s}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.tx{background:var(--bg);border-radius:10px;padding:12px;min-height:80px;line-height:1.8}
+.tx .h{background:color-mix(in srgb,var(--up) 25%,transparent);border-bottom:2px solid var(--up);border-radius:3px}
+.tx .d{background:color-mix(in srgb,var(--dn) 25%,transparent);border-bottom:2px solid var(--dn);border-radius:3px}
+.why{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.why li{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+@media(max-width:860px){.spk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="speak" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <h2>Speak like the Fed: is it hawkish or dovish?</h2>
+  <p class="mute">Press the mic and talk like a Fed chair, or type or paste a sentence. Every phrase that counts gets highlighted: <span style="color:var(--up)">red pushes hawkish</span> (toward higher rates), <span style="color:var(--dn)">blue pushes dovish</span> (toward lower rates).</p>
+  <div class="spk">
+    <div class="card">
+      <div class="mic">
+        <button id="rec" type="button">🎙 Start speaking</button>
+        <button type="button" data-s="0">Try hawkish</button>
+        <button type="button" data-s="1">Try dovish</button>
+        <button type="button" id="clr">Clear</button>
+      </div>
+      <label for="ta" class="lab">Transcript (you can edit it)</label>
+      <textarea id="ta" placeholder="Inflation remains elevated, and the Committee is prepared to adjust policy further..."></textarea>
+      <p class="lab" id="micnote">Speech recognition runs in your browser (Chrome, Edge or Safari). Nothing is recorded or stored.</p>
+    </div>
+    <div class="card">
+      <div class="lab">Tone score</div>
+      <div class="big" id="ts">0</div><div class="lab" id="tl">Neutral</div>
+      <div class="gauge" aria-hidden="true"><i id="gn" style="left:50%"></i></div>
+      <div class="ends"><span>Dovish −100</span><span>Hawkish +100</span></div>
+      <div class="tx" id="hx" aria-live="polite"><span class="mute">Your words show up here.</span></div>
+      <ul class="why" id="why"></ul>
+    </div>
+  </div>
+  <p class="small mute">Version 0: a transparent word-and-phrase scorer with simple negation ("not raise" counts as dovish). It has not been tested on real statements yet. The real rules get written, locked and measured against labeled Fed text before they score anything.</p>
 </div></section>
 
 <style>
@@ -232,6 +276,67 @@ const ro=new ResizeObserver(draw);ro.observe(sv);
 els.forEach(id=>$(id).addEventListener("input",()=>{btns.forEach(b=>b.setAttribute("aria-pressed","false"));run()}));
 btns.forEach((b,i)=>b.addEventListener("click",()=>load(i)));
 load(1);
+}
+</script>
+<script>
+{
+const LEX=[
+ ["raise the target range",3],["increase the target range",3],["further tightening",3],["additional policy firming",3],["rate hike",3],["raise rates",3],["higher for longer",3],
+ ["inflation remains elevated",2.5],["inflation is too high",2.5],["upside risks to inflation",2.5],["inflation pressures",1.5],["sticky",1.5],["persistent",1],["elevated",1],
+ ["restrictive",1.5],["tight labor market",1.5],["strong labor market",1],["labor market is strong",1],["labor market remains strong",1],["solid pace",1],["robust",1],["vigilant",1.5],["prepared to adjust",1],["reduce its holdings",1],["balance sheet runoff",1],["price stability",0.5],["overheating",2],
+ ["lower the target range",-3],["reduce the target range",-3],["rate cuts",-3],["rate cut",-3],["cut rates",-3],["cutting rates",-3],["easing",-2],["accommodative",-2],["lower rates",-2.5],
+ ["inflation has eased",-2.5],["inflation has moderated",-2.5],["inflation has come down",-2.5],["disinflation",-2],["progress toward",-1],
+ ["labor market has softened",-2],["softening",-1.5],["unemployment has risen",-2],["unemployment has moved up",-2],["job gains have slowed",-2],["downside risks to employment",-2.5],
+ ["slowing",-1],["slowed",-1],["weaker",-1],["weakness",-1.5],["support the economy",-1.5],["support maximum employment",-1],["recession",-2],["patient",-0.5]
+].sort((a,b)=>b[0].length-a[0].length);
+const NEG=/\b(not|no|never|no longer|isn't|aren't|don't|won't|without|nor)\s+(\S+\s+){0,2}$/;
+const SAMP=["Inflation remains elevated and the labor market is strong. The Committee is not considering rate cuts, and we are prepared to adjust policy further if upside risks to inflation persist.",
+"Inflation has eased substantially and the labor market has softened. Job gains have slowed, downside risks to employment have increased, and we decided to lower the target range to support the economy."];
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function score(text){
+  const low=text.toLowerCase(),used=new Array(low.length).fill(false),hits=[];
+  for(const [p,w] of LEX){let i=0;
+    while((i=low.indexOf(p,i))!==-1){const e=i+p.length;
+      const okB=(i===0||!/[a-z]/.test(low[i-1]))&&(e===low.length||!/[a-z]/.test(low[e]));
+      if(okB&&!used.slice(i,e).some(Boolean)){for(let k=i;k<e;k++)used[k]=true;
+        const neg=NEG.test(low.slice(Math.max(0,i-40),i));hits.push({i,e,w:neg?-w:w,neg})}
+      i=e}}
+  hits.sort((a,b)=>a.i-b.i);
+  const sum=hits.reduce((s,h)=>s+h.w,0);
+  return {hits,sum,pct:Math.round(Math.tanh(sum/6)*100)};
+}
+function render(){
+  const t=$("ta").value+(interim?" "+interim:"");
+  const r=score(t);
+  $("ts").textContent=(r.pct>0?"+":"")+r.pct;
+  $("ts").style.color=r.pct>=20?"var(--up)":r.pct<=-20?"var(--dn)":"var(--ink)";
+  $("tl").textContent=!t.trim()?"Neutral":r.pct>=50?"Hawkish":r.pct>=20?"Leaning hawkish":r.pct<=-50?"Dovish":r.pct<=-20?"Leaning dovish":"Neutral / mixed";
+  $("gn").style.left=(50+r.pct/2)+"%";
+  if(!t.trim()){$("hx").innerHTML='<span class="mute">Your words show up here.</span>';$("why").innerHTML="";return}
+  let h="",p=0;for(const x of r.hits){h+=esc(t.slice(p,x.i))+`<span class="${x.w>0?"h":"d"}">${esc(t.slice(x.i,x.e))}</span>`;p=x.e}
+  $("hx").innerHTML=h+esc(t.slice(p));
+  $("why").innerHTML=r.hits.map(x=>`<li>${esc(t.slice(x.i,x.e).toLowerCase())}${x.neg?" (negated)":""} <b style="color:${x.w>0?"var(--up)":"var(--dn)"}">${x.w>0?"+":""}${x.w}</b></li>`).join("");
+}
+let interim="",rec=null,on=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const btn=$("rec");
+if(!SR){btn.disabled=true;btn.textContent="🎙 Mic not supported here";$("micnote").textContent="This browser has no speech recognition. Open the page in Chrome or Safari, or type instead."}
+else{
+  rec=new SR();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{interim="";for(let i=e.resultIndex;i<e.results.length;i++){const s=e.results[i][0].transcript;
+    if(e.results[i].isFinal){const v=$("ta").value;$("ta").value=(v&&!/\s$/.test(v)?v+" ":v)+s.trim()+". "}else interim+=s}render()};
+  rec.onerror=e=>{$("micnote").textContent=e.error==="not-allowed"?"Microphone blocked. Allow mic access in your browser settings, or type instead.":"Mic error: "+e.error+". You can type instead."};
+  rec.onend=()=>{if(on){try{rec.start()}catch(_){}}else{interim="";render()}};
+  btn.addEventListener("click",()=>{
+    if(on){on=false;rec.stop();btn.classList.remove("on");btn.textContent="🎙 Start speaking"}
+    else{try{rec.start();on=true;btn.classList.add("on");btn.textContent="■ Stop"}catch(err){$("micnote").textContent="Could not start the mic: "+err.message}}
+  });
+}
+$("ta").addEventListener("input",render);
+document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{$("ta").value=SAMP[+b.dataset.s];render()}));
+$("clr").addEventListener("click",()=>{$("ta").value="";interim="";render()});
+render();
 }
 </script>
 </body>
