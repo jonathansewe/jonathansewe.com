@@ -49,7 +49,8 @@
   .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:22px}
   .back:hover{color:var(--gold)}
   .detail h2{font-size:clamp(28px,4vw,38px);font-weight:700;letter-spacing:-.02em;margin:8px 0 12px}
-  .detail .desc{color:var(--muted);font-size:16px;margin-bottom:18px;max-width:640px}
+  .detail .desc{color:var(--muted);font-size:16px;margin-bottom:14px;max-width:640px}
+  .detail .desc:last-of-type{margin-bottom:22px}
   .stack{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
   .stack span{font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:3px 9px}
   .links{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -76,7 +77,7 @@
   <nav>
     <div class="brand"><a class="logo" href="index.html">JS</a><b>Jonathan Sewe</b></div>
     <div class="navlinks">
-      <a href="index.html">Home</a><a href="resume.html">Resume</a><a class="active" href="projects.html">Projects</a><a href="writings.html">Writings</a><a href="#">Readings</a><a href="#">Other</a>
+      <a href="index.html">Home</a><a href="resume.html">Resume</a><a class="active" href="projects.html">Projects</a><a href="writings.html">Writings</a><a href="readings.html">Readings</a>
     </div>
   </nav>
 
@@ -93,7 +94,9 @@
    Copy one { ... } block, paste it, and change the fields.
    - id:     short name used in the URL (projects.html#id). No spaces.
    - status: "Live" or "In progress"
-   - links:  list of { label, url, note }. Leave [] if nothing is public yet. */
+   - description: optional list of paragraphs shown on the project page.
+   - links:  list of { label, url, note }. Leave [] if nothing is public yet.
+   - private: optional sentence shown when there are no links (why the code isn't public). */
 const PROJECTS = [
   {
     id: "sewe-ai", title: "SEWE AI", tag: "AI", status: "Live",
@@ -115,18 +118,21 @@ const PROJECTS = [
     ]
   },
   {
-    id: "lottery-economics", title: "Lottery Economics", tag: "Data", status: "Live",
+    id: "lottery-economics", title: "Lottery Economics", tag: "Data", status: "In progress",
     summary: "What a $1 ticket really pays back, from exact odds and real NY draw data.",
     stack: ["Data analysis", "JavaScript"],
     links: [
-      { label: "Open the site", url: "https://lottery.jonathansewe.com", note: "lottery.jonathansewe.com" },
       { label: "Source code", url: "https://github.com/jonathansewe/lottery-economics", note: "GitHub" }
     ]
   },
   {
     id: "sewe-finance", title: "SEWE Finance", tag: "Finance", status: "In progress",
-    summary: "Personal finance app, built by hand milestone by milestone.",
-    stack: [],
+    summary: "Personal finance app that reads your bank statements, sorts every transaction, and answers questions about your money.",
+    description: [
+      "SEWE Finance reads your bank statements, sorts every transaction with rules and AI, and answers plain questions about your money. It is read-only: it never moves money.",
+      "I'm building it by hand, one milestone at a time, 9 in total. Done so far: the foundation (API, database, Docker, automated tests and CI) and a full sign-in system with email verification, two-factor codes, one-time recovery codes and passkeys. Next: importing bank statements."
+    ],
+    stack: ["Python", "FastAPI", "PostgreSQL", "TypeScript", "React Native (Expo)", "Docker"],
     links: [
       { label: "Source code", url: "https://github.com/jonathansewe/sewe-finance", note: "GitHub" }
     ]
@@ -141,21 +147,37 @@ const PROJECTS = [
   },
   {
     id: "fedsignal", title: "FedSignal", tag: "Fintech", status: "In progress",
-    summary: "Fintech project built with my Bloomberg mentorship.",
+    summary: "Reads Federal Reserve press conferences and checks whether the market priced the next rate move correctly.",
+    description: [
+      "Every few weeks the Federal Reserve announces its interest rate decision and the Fed Chair answers questions at a press conference. Before that, the market has already placed its bet on what the Fed will do.",
+      "FedSignal reads those press conferences and checks whether the market guessed right about the next rate move. It is my project for the Basta x Bloomberg mentorship program, which runs until January 2027."
+    ],
     stack: [],
-    links: []
+    links: [],
+    private: "In progress. The code goes public when the first version is done."
   },
   {
     id: "siem", title: "SIEM", tag: "Security", status: "Live",
     summary: "Security event platform ingesting alerts from 13+ vendor tools. Built during my AI Lab internship at Fisher Brothers.",
-    stack: ["TypeScript", "React", "Node.js", "PostgreSQL"],
-    links: []
+    description: [
+      "Built during my AI Lab internship at Fisher Brothers. The platform pulls alerts from 13+ security and IT tools (Sophos, Okta, Proofpoint, Microsoft 365, Meraki, Duo and others) onto one board, so the team no longer jumps between dashboards.",
+      "Every alert goes through a four-step scoring pipeline: it lands in a severity band, gets normalized against alerts from the other vendors, and rises in priority the longer it stays open, until it escalates on its own after 30 days. Any action sent back to a vendor goes through one audited gate with a dry-run mode, permission checks and a 30-second hold on anything that can't be undone.",
+      "I demoed it to the CTO and the AI Lab team in July 2026."
+    ],
+    stack: ["TypeScript", "React", "Node.js", "Express", "PostgreSQL"],
+    links: [],
+    private: "Built for Fisher Brothers, so the code is private."
   },
   {
     id: "concurrency-sim", title: "Concurrency simulation", tag: "Systems", status: "Live",
     summary: "Multithreaded C++/OpenMP sim with a test-and-set spinlock to prevent race conditions.",
+    description: [
+      "A C++ program where several threads update the same shared data at the same time. Without protection, threads overwrite each other's work (a race condition) and the final result comes out wrong.",
+      "I added a test-and-set spinlock so only one thread can enter the critical section at a time, and the result comes out right on every run."
+    ],
     stack: ["C++", "OpenMP"],
-    links: []
+    links: [],
+    private: "Class project. Code available on request."
   }
 ];
 
@@ -185,14 +207,14 @@ function renderDetail(p) {
       <a class="back" href="#">← All projects</a>
       <div><span class="tag">${esc(p.tag)}</span> ${statusPill(p.status)}</div>
       <h2>${esc(p.title)}</h2>
-      <p class="desc">${esc(p.summary)}</p>
+      ${(p.description || [p.summary]).map(d => `<p class="desc">${esc(d)}</p>`).join("")}
       ${p.stack.length ? `<div class="stack">${p.stack.map(s => `<span class="mono">${esc(s)}</span>`).join("")}</div>` : ""}
     </div>
     <div class="divider"></div>
     ${p.links.length
       ? `<div class="links">${p.links.map(l => `
           <a class="link" href="${esc(l.url)}"${external(l.url)}><b>${esc(l.label)} ↗</b><small>${esc(l.note || l.url)}</small></a>`).join("")}</div>`
-      : `<div class="none">No public links yet. Coming soon.</div>`}`;
+      : `<div class="none">${esc(p.private || "No public links yet.")}</div>`}`;
 }
 
 function route() {

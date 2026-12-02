@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Readings — Jonathan Sewe</title>
+<meta name="description" content="The fiction Jonathan Sewe has read, and what he is reading now.">
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0C0E;--surface:#15171B;--surface2:#1B1E23;--border:#262A30;
+    --text:#E9EAEC;--muted:#9BA1AB;
+    --gold:#CBA24C;--gold-ink:#0B0C0E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:880px;margin:0 auto;padding:0 24px}
+  .mono{font-family:'IBM Plex Mono',monospace}
+
+  nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--border);gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:36px;height:36px;border-radius:9px;background:var(--gold);color:var(--gold-ink);text-decoration:none;
+        display:grid;place-items:center;font-weight:700;font-size:16px;letter-spacing:-.02em}
+  .brand b{font-weight:600;font-size:15px}
+  .navlinks{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+  .navlinks a{color:var(--muted);text-decoration:none;font-size:14px;transition:color .15s}
+  .navlinks a:hover{color:var(--text)}
+  .navlinks a.active{color:var(--gold)}
+
+  .head{padding:50px 0 26px}
+  .head h1{font-size:clamp(30px,4.5vw,42px);font-weight:700;letter-spacing:-.03em;margin-bottom:10px}
+  .head p{color:var(--muted)}
+  .divider{height:1px;background:var(--gold);opacity:.5;margin:0 0 30px}
+
+  .now{background:var(--surface);border:1px solid var(--gold);border-radius:14px;padding:22px 24px;margin-bottom:34px}
+  .label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;display:block}
+  .book h3{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .book .by{color:var(--muted);font-size:14px;margin:2px 0 8px}
+  .book p{color:#cfd1d5;font-size:15px;max-width:640px}
+  .seclabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .shelf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .shelf .book{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 22px}
+  footer{margin:56px 0 50px;padding-top:22px;border-top:1px solid var(--border);
+         color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media(max-width:640px){
+    nav{flex-direction:column;align-items:flex-start;gap:14px}
+    .navlinks{gap:16px}
+    .shelf{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand"><a class="logo" href="index.html">JS</a><b>Jonathan Sewe</b></div>
+    <div class="navlinks">
+      <a href="index.html">Home</a><a href="resume.html">Resume</a><a href="projects.html">Projects</a><a href="writings.html">Writings</a><a class="active" href="readings.html">Readings</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="head"><h1>Readings</h1><p>The fiction I've read, and what I'm reading now. I read in English and French.</p></div>
+    <div class="divider"></div>
+
+    <!-- ====== CURRENTLY READING: change this block when you start a new book. ====== -->
+    <section class="now book">
+      <span class="label">Reading now</span>
+      <h3>Le Colonel Chabert</h3>
+      <div class="by">Honoré de Balzac · 1832 · in French</div>
+      <p>A colonel left for dead at the Battle of Eylau comes back to Paris years later. His wife has remarried and grown rich, and she refuses to recognize him.</p>
+    </section>
+
+    <!-- ====== FINISHED: copy one <article class="book"> block to add a book. ====== -->
+    <div class="seclabel">Finished</div>
+    <div class="shelf">
+      <article class="book">
+        <h3>The Death of Ivan Ilyich</h3>
+        <div class="by">Leo Tolstoy · 1886</div>
+        <p>A successful judge, dying, looks back and wonders whether the life he built so carefully was the right one.</p>
+      </article>
+      <article class="book">
+        <h3>Stoner</h3>
+        <div class="by">John Williams · 1965</div>
+        <p>A farm boy falls in love with literature and spends a quiet, hard life teaching it at the University of Missouri.</p>
+      </article>
+      <article class="book">
+        <h3>The Remains of the Day</h3>
+        <div class="by">Kazuo Ishiguro · 1989 · read in French</div>
+        <p>An English butler on a road trip looks back on a lifetime of service, and on what it cost him.</p>
+      </article>
+      <article class="book">
+        <h3>Things Fall Apart</h3>
+        <div class="by">Chinua Achebe · 1958</div>
+        <p>Okonkwo, a proud Igbo leader, watches his world break apart as missionaries and colonial rule arrive.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer>
+    <span class="mono">JONATHAN SEWE — NYC</span>
+    <span class="mono">2026</span>
+  </footer>
+</div>
+</body></html>

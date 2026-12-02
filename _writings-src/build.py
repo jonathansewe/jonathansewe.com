@@ -43,7 +43,7 @@ def nav(prefix):
     return (f'<nav><div class="brand"><a class="logo" href="{p}index.html">JS</a><b>Jonathan Sewe</b></div>'
             f'<div class="navlinks"><a href="{p}index.html">Home</a><a href="{p}resume.html">Resume</a>'
             f'<a href="{p}projects.html">Projects</a><a class="active" href="{p}writings.html">Writings</a>'
-            f'<a href="#">Readings</a><a href="#">Other</a></div></nav>')
+            f'<a href="{p}readings.html">Readings</a></div></nav>')
 
 FOOT = '<footer><span class="mono">JONATHAN SEWE — NYC</span><span class="mono">2026</span></footer>'
 
