@@ -33,6 +33,7 @@ Rough cost per analysis on Opus 5.5 ($4 / $20 per million input / output tokens)
 ```
 sewe-ai/
 ├── index.html      markup + CSP
+├── privacy.html    privacy policy (web app + Chrome extension)
 ├── styles.css      dark + gold tokens (same as jonathansewe.com)
 ├── app.js          tracker, dashboard, matcher UI
 ├── store.js        localStorage, CSV, pay parsing (no DOM)
@@ -73,6 +74,8 @@ The folder sits in the `jonathansewe.com` repo, and Cloudflare Pages deploys `ma
 Autofill, auto-submit and email-inbox tracking are not in v1. All three need access to other sites' pages or to your mailbox, which a web page can't get, so they go in v2.
 
 ## v2 roadmap: Chrome extension (Manifest V3)
+
+> **Status:** work has started in [jonathansewe/sewe-ai-extension](https://github.com/jonathansewe/sewe-ai-extension) (job saving on LinkedIn and Handshake, autofill on Greenhouse, Lever and Workday, never auto-submits). The phases below are the full plan.
 
 **Goal:** remove the copy-paste. Capture jobs where you find them, fill forms with tailored answers, and track replies automatically.
 
