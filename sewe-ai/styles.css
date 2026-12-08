@@ -156,3 +156,6 @@ footer{margin:30px 0 40px;padding-top:20px;border-top:1px solid var(--border);co
 .h-card{font-size:17px;margin-bottom:8px}
 .doclist{padding-left:18px;line-height:1.8}
 .mb16{margin-bottom:16px}.mt10{margin-top:10px}
+
+/* extension connection chip */
+.chip.ok{color:var(--ok);border-color:rgba(111,191,138,.45);margin-left:6px;white-space:nowrap}

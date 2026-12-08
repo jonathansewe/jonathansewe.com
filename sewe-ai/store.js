@@ -8,7 +8,9 @@ const KEY = {
   apiKey: 'sewe-ai:anthropic-key',
   resume: 'sewe-ai:resume',
   model: 'sewe-ai:model',
+  appliedOps: 'sewe-ai:applied-ops',
 };
+export const JOBS_KEY = KEY.jobs;
 
 // localStorage can throw (private mode, blocked storage, quota). Never let that crash the app.
 export function get(name, fallback = null) {
@@ -166,4 +168,80 @@ export function payBucket(pay) {
   const n = parsePay(pay);
   if (n == null) return 'Not listed';
   return PAY_BUCKETS.find(b => n < b.max).label;
+}
+
+// ---------- extension sync ----------
+// The Chrome extension queues changes ("ops") and hands them to this page; see bridge.js.
+// applyOps is pure: same input, same output, no storage or DOM access.
+
+// Same posting, same key: lowercase host, no #fragment, no trailing slash.
+export function linkKey(link) {
+  try {
+    const u = new URL(link);
+    if (!/^https?:$/.test(u.protocol)) return '';
+    return (u.protocol + '//' + u.host.toLowerCase() + u.pathname.replace(/\/+$/, '') + u.search);
+  } catch { return ''; }
+}
+
+function safeLink(link) {
+  try { const u = new URL(link); return /^https?:$/.test(u.protocol) ? u.href : ''; } catch { return ''; }
+}
+
+const FILLABLE = ['company', 'title', 'link', 'site', 'location', 'pay', 'date', 'notes'];
+const str = (v, max = 5000) => (typeof v === 'string' ? v : v == null ? '' : String(v)).trim().slice(0, max);
+
+/**
+ * Apply extension ops to a job list.
+ * @param {object[]} jobs   current jobs (not mutated)
+ * @param {unknown[]} ops   [{id, type:'upsert', job}] | [{id, type:'note', match:{id?, link?}, text}]
+ * @param {Set<string>} seen op ids already applied (updated in place)
+ * @returns {{jobs, handled: string[], added, updated, noted, dropped}}
+ *   handled lists every op id the extension may delete from its outbox, including dropped and repeated ones.
+ */
+export function applyOps(jobs, ops, seen) {
+  const out = jobs.map(j => ({ ...j }));
+  const res = { jobs: out, handled: [], added: 0, updated: 0, noted: 0, dropped: 0 };
+  const now = new Date().toISOString();
+  for (const op of Array.isArray(ops) ? ops : []) {
+    if (!op || typeof op !== 'object' || typeof op.id !== 'string' || !op.id || op.id.length > 100) continue;
+    res.handled.push(op.id);
+    if (seen.has(op.id)) continue;
+    let ok = false;
+    if (op.type === 'upsert' && op.job && typeof op.job === 'object') {
+      const inc = {};
+      for (const f of [...FILLABLE, 'stage']) inc[f] = str(op.job[f], f === 'notes' ? 5000 : 500);
+      inc.link = safeLink(inc.link);
+      if (inc.company || inc.title) {
+        const key = linkKey(inc.link);
+        const existing = key && out.find(j => linkKey(j.link) === key);
+        if (existing) {
+          let changed = false;
+          for (const f of FILLABLE) if (!existing[f] && inc[f]) { existing[f] = inc[f]; changed = true; }
+          if (changed) existing.updatedAt = now;
+          res.updated++;
+        } else {
+          out.push(normalizeJob({ ...inc, stage: inc.stage || 'Saved' }));
+          res.added++;
+        }
+        ok = true;
+      }
+    } else if (op.type === 'note' && op.match && typeof op.match === 'object') {
+      const text = str(op.text, 2000);
+      const key = linkKey(str(op.match.link));
+      const target = text && (out.find(j => op.match.id && j.id === op.match.id) || (key && out.find(j => linkKey(j.link) === key)));
+      if (target) {
+        target.notes = target.notes ? target.notes + '\n' + text : text;
+        target.updatedAt = now;
+        res.noted++;
+        ok = true;
+      }
+    }
+    if (ok) seen.add(op.id); else res.dropped++;
+  }
+  return res;
+}
+
+// What the extension gets back: enough to list jobs and match links, nothing more.
+export function snapshot(jobs) {
+  return jobs.slice(0, 2000).map(j => ({ id: j.id, company: j.company, title: j.title, link: j.link, site: j.site, stage: j.stage, date: j.date, updatedAt: j.updatedAt }));
 }
