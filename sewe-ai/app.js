@@ -1,4 +1,5 @@
 import * as store from './store.js';
+import { initBridge } from './bridge.js';
 import { STAGES, PAY_BUCKETS } from './store.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -41,9 +42,12 @@ async function copyText(text) {
 let jobs = store.loadJobs();
 let sort = { key: 'date', dir: -1 };
 
+let bridge = null; // Chrome extension link, set up in init()
+
 function persist() {
   if (!store.saveJobs(jobs)) toast('Could not save — browser storage is blocked or full');
   renderAll();
+  bridge?.broadcast(jobs);
 }
 
 // ======================= tabs =======================
@@ -409,6 +413,21 @@ function init() {
   });
   $('#runMatch').addEventListener('click', runMatch);
   $('#cancelMatch').addEventListener('click', () => controller?.abort());
+
+  // Another tab (or the extension via another tab) changed the list: reload instead of overwriting it later.
+  window.addEventListener('storage', (e) => {
+    if (e.key === store.JOBS_KEY) { jobs = store.loadJobs(); renderAll(); bridge?.broadcast(jobs); }
+  });
+
+  bridge = initBridge({
+    readJobs: () => (jobs = store.loadJobs()),
+    writeJobs: (next) => { jobs = next; persist(); },
+    onConnected: () => { $('#extStatus').hidden = false; },
+    onApplied: (r) => {
+      const parts = [r.added && `${r.added} added`, r.updated && `${r.updated} updated`, r.noted && `${r.noted} note${r.noted > 1 ? 's' : ''} saved`].filter(Boolean);
+      if (parts.length) toast('From the Chrome extension: ' + parts.join(', '));
+    },
+  });
 
   renderKeyState();
   renderAll();

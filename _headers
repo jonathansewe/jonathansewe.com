@@ -1,0 +1,7 @@
+# Cloudflare Pages response headers. https://developers.cloudflare.com/pages/configuration/headers/
+# SEWE AI holds an API key in localStorage and accepts messages from its Chrome extension,
+# so no other site may embed it in a frame (clickjacking / message spoofing).
+/sewe-ai/*
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff

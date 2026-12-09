@@ -38,6 +38,8 @@ sewe-ai/
 ├── app.js          tracker, dashboard, matcher UI
 ├── store.js        localStorage, CSV, pay parsing (no DOM)
 ├── ai.js           Claude call (lazy-loaded)
+├── bridge.js       receives jobs from the Chrome extension (protocol v1)
+├── tests/          node --test 'sewe-ai/tests/*.test.mjs'  ·  node sewe-ai/tests/bridge.browser.cjs
 └── vendor/
     ├── anthropic-sdk-1.8.0.min.mjs   official @anthropic-ai/sdk, pre-bundled to one ES module
     └── anthropic-sdk-LICENSE.txt
@@ -53,6 +55,12 @@ npx esbuild entry.mjs --bundle --format=esm --platform=browser --minify --legal-
 ```
 
 Then copy the file into `vendor/` and update the import in `ai.js`.
+
+## Chrome extension
+
+The [SEWE AI extension](https://github.com/jonathansewe/sewe-ai-extension) saves jobs from LinkedIn and Handshake and autofills Greenhouse, Lever and Workday forms. **This web app is the one tracker:** the extension queues saved jobs and AI-match notes, and its content script on this page hands them over with `window.postMessage`, inside the browser. The page applies them (`store.applyOps`: idempotent by op id; for a posting already tracked it only fills blank fields, so your stage and notes are kept), acknowledges by op id, and sends the extension a read-only snapshot for its popup and badge.
+
+Safety: the page accepts only messages from its own window and origin with the extension's tag, `_headers` forbids other sites from framing `/sewe-ai/`, and every value is rendered with `textContent`.
 
 ## Run locally
 
