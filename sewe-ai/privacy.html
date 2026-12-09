@@ -31,7 +31,8 @@
     <div class="card mb16">
       <ul class="doclist">
         <li><b>Saved jobs</b>: company, title, link, site, location, pay, date, stage, notes.</li>
-        <li><b>Your profile</b> (extension only): contact details, links, education, work authorization answers, saved answers to common application questions.</li>
+        <li><b>Your profile</b> (extension only): contact details, links, education, work authorization answers, what you want in a job, saved answers to common application questions.</li>
+        <li><b>Job grades</b> (extension only): the score and short reasons for jobs you graded, kept on your computer so the same posting is not graded twice.</li>
         <li><b>Resume text</b> that you paste in, and the <b>Anthropic API key</b> and model you choose.</li>
       </ul>
       <p class="mt10">Your job tracker lives in the web app, in your browser's <span class="mono">localStorage</span>. The extension keeps your profile, settings, jobs waiting to be added to the tracker, and a read-only copy of the tracker list in <span class="mono">chrome.storage.local</span> on your computer.</p>
@@ -40,7 +41,7 @@
 
     <div class="seclabel">What leaves your device</div>
     <div class="card mb16">
-      <p>When you click <b>Analyze match</b>, the job description, your resume text and any application questions you entered are sent straight from your browser to <span class="mono">api.anthropic.com</span>, using your API key. Nothing else is sent, and nothing is sent at any other time. Anthropic handles that data under its own terms and privacy policy (anthropic.com/legal). SEWE AI has no server, so the developer never sees your data or your key.</p>
+      <p>When you click <b>Analyze match</b>, the job description, your resume text and any application questions you entered are sent straight from your browser to <span class="mono">api.anthropic.com</span>, using your API key. When you click <b>Grade this job</b>, the job posting, your resume text, your &ldquo;What I want&rdquo; notes and a few profile facts (education, graduation date, current role, city and country, work authorization and sponsorship answers) are sent the same way. Your email, phone number, street address and links are not sent. Nothing else is sent, and nothing is sent at any other time. Anthropic handles that data under its own terms and privacy policy (anthropic.com/legal). SEWE AI has no server, so the developer never sees your data or your key.</p>
     </div>
 
     <div class="seclabel">What the extension can access</div>
