@@ -20,7 +20,7 @@
 
   <main>
     <h1 class="h-doc">Privacy Policy</h1>
-    <p class="sub">Applies to the SEWE AI web app (jonathansewe.com/sewe-ai) and the SEWE AI Chrome extension. Last updated: November 27, 2026.</p>
+    <p class="sub">Applies to the SEWE AI web app (jonathansewe.com/sewe-ai) and the SEWE AI Chrome extension. Last updated: December 9, 2026.</p>
 
     <div class="card mb16">
       <h2 class="h-card">Short version</h2>
@@ -34,7 +34,8 @@
         <li><b>Your profile</b> (extension only): contact details, links, education, work authorization answers, saved answers to common application questions.</li>
         <li><b>Resume text</b> that you paste in, and the <b>Anthropic API key</b> and model you choose.</li>
       </ul>
-      <p class="mt10">The web app keeps this in your browser's <span class="mono">localStorage</span>. The extension keeps it in <span class="mono">chrome.storage.local</span> on your computer. It is not synced, uploaded or shared. Uninstalling the extension or clearing site data deletes it. You can export it yourself as a CSV at any time.</p>
+      <p class="mt10">Your job tracker lives in the web app, in your browser's <span class="mono">localStorage</span>. The extension keeps your profile, settings, jobs waiting to be added to the tracker, and a read-only copy of the tracker list in <span class="mono">chrome.storage.local</span> on your computer.</p>
+      <p class="mt10">When you save a job with the extension, it is handed to the tracker page inside your browser (the extension's script on <span class="mono">jonathansewe.com/sewe-ai</span> passes it to the open page). It never goes through a server. Nothing is uploaded or shared. Uninstalling the extension or clearing site data deletes it. You can export your tracker as a CSV at any time.</p>
     </div>
 
     <div class="seclabel">What leaves your device</div>
@@ -48,7 +49,7 @@
         <li>It runs only on job pages and application forms on LinkedIn Jobs, Handshake, Greenhouse, Lever and Workday.</li>
         <li>It reads a page only when you click <b>Save job</b>, <b>Match with AI</b> or <b>Autofill</b>.</li>
         <li>Autofill writes only into fields that are empty, and it <b>never submits</b> a form. You review the form and submit it yourself.</li>
-        <li><b>Storage</b> permission: to keep your jobs and profile on your computer. Host permission for <span class="mono">api.anthropic.com</span>: for the AI match.</li>
+        <li><b>Storage</b> permission: to keep your profile, settings and jobs waiting to sync on your computer. Host permission for <span class="mono">api.anthropic.com</span>: for the AI match. Host permission for <span class="mono">jonathansewe.com/sewe-ai</span>: to hand saved jobs to your tracker page and find an open tracker tab.</li>
       </ul>
     </div>
 
