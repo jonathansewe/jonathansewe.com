@@ -49,7 +49,7 @@
   .back{display:inline-block;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:22px}
   .back:hover{color:var(--gold)}
   .detail h2{font-size:clamp(28px,4vw,38px);font-weight:700;letter-spacing:-.02em;margin:8px 0 12px}
-  .detail .desc{color:var(--muted);font-size:16px;margin-bottom:18px;max-width:640px}
+  .detail .desc{color:var(--muted);font-size:16px;margin-bottom:14px;max-width:640px}
   .stack{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
   .stack span{font-size:12px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:3px 9px}
   .links{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -93,7 +93,9 @@
    Copy one { ... } block, paste it, and change the fields.
    - id:     short name used in the URL (projects.html#id). No spaces.
    - status: "Live" or "In progress"
-   - links:  list of { label, url, note }. Leave [] if nothing is public yet. */
+   - links:  list of { label, url, note }. Leave [] if nothing is public yet.
+   - details:  optional list of paragraphs shown on the project's own page.
+   - linkNote: optional line shown when links is empty. */
 const PROJECTS = [
   {
     id: "sewe-ai", title: "SEWE AI", tag: "AI", status: "Live",
@@ -125,8 +127,13 @@ const PROJECTS = [
   },
   {
     id: "sewe-finance", title: "SEWE Finance", tag: "Finance", status: "In progress",
-    summary: "Personal finance app, built by hand milestone by milestone.",
-    stack: [],
+    summary: "Read-only personal finance app: imports bank statements, sorts every transaction with rules and AI, and answers questions about your money.",
+    details: [
+      "A personal finance app that reads your bank statements, sorts every transaction with rules and AI, and answers questions about your money in plain language. It's read-only, so it never moves money.",
+      "It runs on the web first, with iOS and Android from the same code, in English, French and Spanish. I'm building it in 9 milestones, starting with secure sign-in: email verification, two-factor codes, recovery codes and passkeys.",
+      "Every push runs the tests automatically, and each milestone ends with an exercise where I rebuild that part myself."
+    ],
+    stack: ["Python (FastAPI)", "PostgreSQL", "TypeScript (Expo / React Native)", "Docker", "GitHub Actions"],
     links: [
       { label: "Source code", url: "https://github.com/jonathansewe/sewe-finance", note: "GitHub" }
     ]
@@ -150,13 +157,24 @@ const PROJECTS = [
   {
     id: "siem", title: "SIEM", tag: "Security", status: "Live",
     summary: "Security event platform ingesting alerts from 13+ vendor tools. Built during my AI Lab internship at Fisher Brothers.",
+    details: [
+      "During my AI Lab internship at Fisher Brothers, I built a platform that pulls security alerts from 13+ vendor tools into one place.",
+      "Each alert goes through a scoring pipeline: it gets a severity band, AI ranks it within that band, and its priority rises the longer it stays open. The team sees one ranked board instead of 13 separate consoles.",
+      "Every action sent back to a vendor passes through one audited gate with a dry-run mode, so nothing changes without a record. I presented it to the CTO and senior staff, took their feedback, and shipped a revised version."
+    ],
     stack: ["TypeScript", "React", "Node.js", "PostgreSQL"],
+    linkNote: "Built for Fisher Brothers, so the code and the demo stay private.",
     links: []
   },
   {
     id: "concurrency-sim", title: "Concurrency simulation", tag: "Systems", status: "Live",
     summary: "Multithreaded C++/OpenMP sim with a test-and-set spinlock to prevent race conditions.",
+    details: [
+      "A C++ simulation where many threads update the same shared data at the same time. Without protection, the threads overwrite each other's changes (a race condition) and the totals come out wrong.",
+      "I added a test-and-set spinlock with OpenMP so only one thread can change the data at a time. Then I compared speed and correctness across thread counts to measure what the lock costs. Summer 2025."
+    ],
     stack: ["C++", "OpenMP"],
+    linkNote: "The code isn't public yet.",
     links: []
   }
 ];
@@ -187,14 +205,14 @@ function renderDetail(p) {
       <a class="back" href="#">← All projects</a>
       <div><span class="tag">${esc(p.tag)}</span> ${statusPill(p.status)}</div>
       <h2>${esc(p.title)}</h2>
-      <p class="desc">${esc(p.summary)}</p>
+      ${p.details ? p.details.map(d => `<p class="desc">${esc(d)}</p>`).join("") : `<p class="desc">${esc(p.summary)}</p>`}
       ${p.stack.length ? `<div class="stack">${p.stack.map(s => `<span class="mono">${esc(s)}</span>`).join("")}</div>` : ""}
     </div>
     <div class="divider"></div>
     ${p.links.length
       ? `<div class="links">${p.links.map(l => `
           <a class="link" href="${esc(l.url)}"${external(l.url)}><b>${esc(l.label)} ↗</b><small>${esc(l.note || l.url)}</small></a>`).join("")}</div>`
-      : `<div class="none">No public links yet. Coming soon.</div>`}`;
+      : `<div class="none">${esc(p.linkNote || "No public links yet.")}</div>`}`;
 }
 
 function route() {
