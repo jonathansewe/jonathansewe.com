@@ -46,9 +46,10 @@
     <div class="seclabel">What the extension can access</div>
     <div class="card mb16">
       <ul class="doclist">
-        <li>It runs only on job pages and application forms on LinkedIn Jobs, Handshake, Greenhouse, Lever and Workday.</li>
+        <li>On LinkedIn Jobs, Handshake, Greenhouse, Lever, Workday, Ashby, SmartRecruiters, Workable, Jobvite and iCIMS it runs on job pages and application forms. On any other website it does nothing until you click the SEWE AI toolbar icon (or use a SEWE AI shortcut) on that page.</li>
         <li>It reads a page only when you click <b>Save job</b>, <b>Match with AI</b> or <b>Autofill</b>.</li>
         <li>Autofill writes only into fields that are empty, and it <b>never submits</b> a form. You review the form and submit it yourself.</li>
+        <li><b>activeTab</b> and <b>scripting</b> permissions: when you click the toolbar icon or use a shortcut on a job page, Chrome gives the extension access to that one tab, and the extension injects its script into it to read the job or fill the form. Access ends when you leave the page. SEWE AI does not ask for access to all websites and does not run on sites you have not clicked it on.</li>
         <li><b>Storage</b> permission: to keep your profile, settings and jobs waiting to sync on your computer. Host permission for <span class="mono">api.anthropic.com</span>: for the AI match. Host permission for <span class="mono">jonathansewe.com/sewe-ai</span>: to hand saved jobs to your tracker page and find an open tracker tab.</li>
       </ul>
     </div>
