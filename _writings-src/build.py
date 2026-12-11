@@ -179,6 +179,16 @@ def cover_page(arts):
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Writings — Jonathan Sewe</title><meta name="description" content="Essays by Jonathan Sewe.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Jonathan Sewe">
+<meta property="og:title" content="Writings — Jonathan Sewe">
+<meta property="og:description" content="Essays by Jonathan Sewe.">
+<meta property="og:url" content="https://jonathansewe.com/writings.html">
+<meta property="og:image" content="https://jonathansewe.com/og-image.jpg">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta property="og:image:alt" content="Portrait of Jonathan Sewe">
+<meta name="twitter:card" content="summary">
 {FONTS}<style>{BASE_CSS}{COVER_CSS}</style></head>
 <body><div class="wrap">{nav('')}
 <header class="masthead">
