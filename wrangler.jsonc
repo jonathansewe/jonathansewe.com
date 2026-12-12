@@ -15,8 +15,8 @@
     {
       "binding": "DB",
       "database_name": "jonathansewe-contact",
-      // Step 1 of the setup: paste the database ID from Cloudflare here.
-      "database_id": "PASTE_D1_DATABASE_ID_HERE"
+      // Created Dec 12, 2026.
+      "database_id": "d95c6605-779b-49fe-877a-e65aa630600d"
     }
   ],
   "send_email": [{ "name": "EMAIL" }],
