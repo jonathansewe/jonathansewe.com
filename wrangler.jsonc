@@ -1,0 +1,30 @@
+// Cloudflare Workers config for jonathansewe.com.
+// The site is still plain static files; the Worker only answers /api/* (the contact form)
+// and runs the nightly digest. Secrets (TURNSTILE_SECRET, CONTACT_TO) are set in the
+// Cloudflare dashboard, never here.
+{
+  "name": "jonathansewe-com",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jonathansewe-contact",
+      // Step 1 of the setup: paste the database ID from Cloudflare here.
+      "database_id": "PASTE_D1_DATABASE_ID_HERE"
+    }
+  ],
+  "send_email": [{ "name": "EMAIL" }],
+  "triggers": { "crons": ["0 1 * * *", "0 2 * * *"] },
+  "vars": {
+    // Step 2 of the setup: paste the Turnstile site key (the public one) here.
+    "TURNSTILE_SITE_KEY": "PASTE_TURNSTILE_SITE_KEY_HERE",
+    "CONTACT_FROM": "noreply@jonathansewe.com"
+  },
+  "observability": { "enabled": true }
+}

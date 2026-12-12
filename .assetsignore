@@ -1,0 +1,9 @@
+# Files in the repo that must not be served as web pages.
+.git
+.github
+.assetsignore
+wrangler.jsonc
+worker
+_writings-src
+node_modules
+.wrangler
