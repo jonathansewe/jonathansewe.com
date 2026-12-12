@@ -167,8 +167,43 @@ COVER_CSS = """
 .feat .dek{font-family:var(--serif);color:var(--muted);font-size:17px}
 .editor{margin-top:30px;padding:26px 28px;background:var(--surface);border:1px solid var(--border);border-radius:4px;font-family:var(--serif);font-size:17px;color:#cfd1d5;line-height:1.7}
 .editor b{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:8px}
+.lisec .note{font-family:var(--serif);color:var(--muted);font-size:16px;margin:-4px 0 18px}
+.lisec .note a,.li-empty a{color:var(--gold)}
+.liposts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;align-items:start}
+.lipost iframe{display:block;width:100%;border:0;border-radius:8px;background:#fff}
+.li-empty{font-family:var(--serif);color:var(--muted);font-size:17px;padding:22px 24px;border:1px dashed var(--border);border-radius:4px}
 @media(max-width:720px){.cover,.feat{grid-template-columns:1fr}.cover .art{aspect-ratio:4/3}.feat .art{aspect-ratio:16/9}}
 """
+
+LINKEDIN = """<section class="lisec" id="linkedin">
+<div class="label">On LinkedIn</div>
+<p class="note">Shorter posts, shown with LinkedIn's own embed. <a href="https://linkedin.com/in/jonathan-sewe" rel="noopener">Follow on LinkedIn</a></p>
+<div class="liposts" id="li-posts"></div>
+<p class="li-empty" id="li-empty" hidden>New posts will show here. Meanwhile, they are on <a href="https://linkedin.com/in/jonathan-sewe" rel="noopener">LinkedIn</a>.</p>
+</section>
+<script>
+/* Reads linkedin-posts.txt: one post per line, newest first. A line may be a post link or LinkedIn's embed code. */
+(function(){
+  var list=document.getElementById('li-posts'),empty=document.getElementById('li-empty');
+  var kinds={share:'share',activity:'activity',ugcpost:'ugcPost'};
+  function show(t){
+    var n=0,seen={};
+    t.split('\\n').forEach(function(raw){
+      var line=raw.trim(); if(!line||line.charAt(0)==='#'||n>=12) return;
+      var m=line.match(/urn(?::|%3A)li(?::|%3A)(share|activity|ugcPost)(?::|%3A)(\\d{10,25})/i)||line.match(/(activity|share|ugcPost)-(\\d{10,25})/i);
+      if(!m) return;
+      var urn='urn:li:'+kinds[m[1].toLowerCase()]+':'+m[2]; if(seen[urn]) return; seen[urn]=1;
+      var h=line.match(/height="(\\d{3,4})"/), f=document.createElement('iframe');
+      f.src='https://www.linkedin.com/embed/feed/update/'+urn;
+      f.height=h?Math.min(+h[1],1600):620; f.title='LinkedIn post by Jonathan Sewe'; f.loading='lazy';
+      f.setAttribute('allowfullscreen','');
+      var d=document.createElement('div'); d.className='lipost'; d.appendChild(f); list.appendChild(d); n++;
+    });
+    if(!n) empty.hidden=false;
+  }
+  fetch('linkedin-posts.txt',{cache:'no-cache'}).then(function(r){return r.ok?r.text():'';}).then(show,function(){empty.hidden=false;});
+})();
+</script>"""
 
 def cover_page(arts):
     (m1, _), *rest = arts
@@ -202,6 +237,7 @@ def cover_page(arts):
 <div class="label">Also in this issue</div>
 {feats}
 <div class="editor"><b>From the writer</b>These essays began in LIT 265, Urban Literature, with Professor Richard Perez at John Jay College. Each one opens with an image I directed with AI, then reads the text slowly, with the Bible, philosophy, and history beside it.</div>
+{LINKEDIN}
 {FOOT}</div></body></html>"""
 
 arts = [parse(n) for n in ARTICLES]

@@ -1,0 +1,13 @@
+# LinkedIn posts shown on jonathansewe.com/writings.html, under "On LinkedIn".
+#
+# To add a post:
+#   1. On LinkedIn, open your post, press the three dots (...) and choose "Embed this post".
+#   2. Press "Copy code".
+#   3. Paste it on its own line just under the "Posts" line below. Newest post goes on top.
+#   4. Commit. The site updates in about a minute.
+#
+# A plain post link also works most of the time, but the embed code is the sure way.
+# To remove a post, delete its line. Lines that start with # are notes and are ignored.
+# The page shows at most 12 posts.
+#
+# Posts
