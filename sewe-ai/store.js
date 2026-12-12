@@ -42,13 +42,27 @@ export function normalizeJob(raw) {
   return j;
 }
 
-export function loadJobs() {
+// Signed out, jobs live under KEY.jobs. Signed in, under a per-user key (a cache of the account's jobs),
+// so one person's account data never mixes with the jobs saved in this browser before signing in.
+let jobsKey = KEY.jobs;
+export function setScope(userId) { jobsKey = userId ? `sewe-ai:jobs:u:${userId}` : KEY.jobs; }
+export const currentJobsKey = () => jobsKey;
+
+function readJobs(key) {
   try {
-    const arr = JSON.parse(get('jobs', '[]'));
+    const arr = JSON.parse(localStorage.getItem(key) || '[]');
     return Array.isArray(arr) ? arr.map(normalizeJob) : [];
   } catch { return []; }
 }
-export function saveJobs(jobs) { return set('jobs', JSON.stringify(jobs)); }
+export function loadJobs() { return readJobs(jobsKey); }
+export function saveJobs(jobs) {
+  try { localStorage.setItem(jobsKey, JSON.stringify(jobs)); return true; } catch { return false; }
+}
+export const loadLocalJobs = () => readJobs(KEY.jobs);
+export function clearLocalJobs() { try { localStorage.removeItem(KEY.jobs); } catch { /* ignore */ } }
+export function dropUserCache(userId) { try { localStorage.removeItem(`sewe-ai:jobs:u:${userId}`); } catch { /* ignore */ } }
+export function getFlag(name) { try { return localStorage.getItem('sewe-ai:flag:' + name); } catch { return null; } }
+export function setFlag(name, v) { try { localStorage.setItem('sewe-ai:flag:' + name, v); } catch { /* ignore */ } }
 
 // ---------- CSV (RFC 4180) ----------
 // Spreadsheet apps execute cells starting with = + - @ as formulas ("CSV injection").

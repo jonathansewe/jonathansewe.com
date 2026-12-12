@@ -26,6 +26,7 @@ function saveSeen(seen) {
 export function initBridge({ readJobs, writeJobs, onApplied, onConnected }) {
   const origin = location.origin;
   let connected = false;
+  let profile = null; // signed-in user's profile, handed to the extension for autofill
   const post = (type, extra = {}) => window.postMessage({ source: APP, protocol: PROTOCOL, type, ...extra }, origin);
 
   window.addEventListener('message', (e) => {
@@ -33,7 +34,7 @@ export function initBridge({ readJobs, writeJobs, onApplied, onConnected }) {
     if (e.source !== window || e.origin !== origin) return;
     const m = e.data;
     if (!m || typeof m !== 'object' || m.source !== EXT || m.protocol !== PROTOCOL) return;
-    if (!connected) { connected = true; onConnected?.(); }
+    if (!connected) { connected = true; onConnected?.(); if (profile) post('profile', { profile }); }
 
     if (m.type === 'hello') post('ready');
     else if (m.type === 'ops') {
@@ -53,6 +54,8 @@ export function initBridge({ readJobs, writeJobs, onApplied, onConnected }) {
   return {
     /** Tell the extension the list changed (stage edits, deletes, imports made in the web app). */
     broadcast(jobs) { if (connected) post('jobs', { jobs: snapshot(jobs) }); },
+    /** Signed in: give the extension the account profile so its autofill uses it. null on sign-out. */
+    setProfile(p) { profile = p || null; if (connected && profile) post('profile', { profile }); },
     get connected() { return connected; },
   };
 }

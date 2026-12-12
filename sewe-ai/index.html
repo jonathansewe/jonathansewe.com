@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Hardening: only our own files, Google Fonts, and the Anthropic API may load/connect. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com; img-src 'self' data:; base-uri 'self'; form-action 'none'">
+<!-- Hardening: only our own files, Google Fonts, the Anthropic API and the Supabase account server may load/connect. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com https://*.supabase.co; img-src 'self' data:; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>SEWE AI — Job Search Command Center</title>
 <meta name="description" content="Track job applications, see your pipeline, and match your resume to any job description with Claude. Runs entirely in your browser.">
@@ -22,14 +22,25 @@
       <button class="tab" role="tab" data-tab="tracker" aria-selected="true">Tracker</button>
       <button class="tab" role="tab" data-tab="dashboard" aria-selected="false">Dashboard</button>
       <button class="tab" role="tab" data-tab="matcher" aria-selected="false">AI Matcher</button>
+      <button class="tab" role="tab" data-tab="profile" aria-selected="false">Profile</button>
+    </div>
+    <div class="account" id="account">
+      <span class="who mono" id="whoami" hidden></span>
+      <button class="btn small" id="signInBtn" hidden>Sign in</button>
+      <button class="btn small" id="signOutBtn" hidden>Sign out</button>
     </div>
   </nav>
+  <div class="banner" id="importBanner" hidden>
+    <span id="importText"></span>
+    <button class="btn small solid" id="importYes">Add them to my account</button>
+    <button class="btn small" id="importNo">Not now</button>
+  </div>
 
   <main>
     <!-- ================= TRACKER ================= -->
     <section class="panel" id="panel-tracker" role="tabpanel">
       <h1>Applications</h1>
-      <p class="sub">Everything is saved in this browser only (localStorage). Export a CSV regularly as a backup. <span class="chip ok" id="extStatus" hidden title="Jobs you save with the SEWE AI Chrome extension appear here automatically">Chrome extension connected</span></p>
+      <p class="sub" id="trackerSub">Everything is saved in this browser only (localStorage). Export a CSV regularly as a backup. <span class="chip ok" id="extStatus" hidden title="Jobs you save with the SEWE AI Chrome extension appear here automatically">Chrome extension connected</span></p>
       <div class="toolbar">
         <button class="btn solid" id="addJob">+ Add job</button>
         <input type="search" id="search" placeholder="Search company, title, location, notes…" aria-label="Search">
@@ -132,10 +143,25 @@
       <div id="matchError"></div>
       <div class="result" id="matchResult" hidden></div>
     </section>
+    <!-- ================= PROFILE ================= -->
+    <section class="panel" id="panel-profile" role="tabpanel" hidden>
+      <h1>Your profile</h1>
+      <p class="sub" id="profileSub">Saved to your SEWE AI account. The Chrome extension uses it to fill in application forms; you always review and submit yourself.</p>
+      <div class="card" id="profileSignedOut">
+        <p id="profileGate">Sign in to keep your profile in your account.</p>
+        <button class="btn solid mt14" id="profileSignIn">Sign in or create an account</button>
+      </div>
+      <form id="profileForm" hidden novalidate></form>
+      <div class="card mt14" id="dangerZone" hidden>
+        <h2 class="h-card">Delete your account</h2>
+        <p class="hint">Permanently deletes your login, your profile and every job saved to your account. Export a CSV first if you want to keep your tracker.</p>
+        <button class="btn danger mt14" id="deleteAccountBtn" type="button">Delete my account</button>
+      </div>
+    </section>
   </main>
 
   <footer>
-    <span class="mono">SEWE AI v1 — data stays in your browser</span>
+    <span class="mono" id="footNote">SEWE AI v1 — data stays in your browser</span>
     <a class="mono" href="privacy.html">Privacy</a>
     <a class="mono" href="https://github.com/jonathansewe/sewe-ai-extension" target="_blank" rel="noopener">Chrome extension ↗</a>
     <a class="mono" href="/">← jonathansewe.com</a>
@@ -165,6 +191,21 @@
     <div class="dlgactions">
       <button class="btn" value="cancel" formnovalidate>Cancel</button>
       <button class="btn solid" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+<!-- Sign in / create account -->
+<dialog id="authDialog">
+  <form id="authForm" novalidate>
+    <h2 id="authTitle">Sign in to SEWE AI</h2>
+    <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="username" required></div>
+    <div class="field" id="authPwField"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required></div>
+    <p class="hint" id="authStatus" role="status"></p>
+    <div class="dlgactions">
+      <button class="btn" type="button" id="authCancel">Cancel</button>
+      <button class="btn" type="button" id="authReset">Forgot password</button>
+      <button class="btn" type="button" id="authSignUp">Create account</button>
+      <button class="btn solid" type="submit" id="authSubmit">Sign in</button>
     </div>
   </form>
 </dialog>
