@@ -121,6 +121,11 @@ def article_page(meta, blocks, other):
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{t} — Jonathan Sewe</title><meta name="description" content="{html.escape(meta['dek'])}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Jonathan Sewe">
+<meta property="og:title" content="{t} — Jonathan Sewe"><meta property="og:description" content="{html.escape(meta['dek'])}">
+<meta property="og:url" content="https://jonathansewe.com/writings/{meta['slug']}.html"><meta property="og:image" content="https://jonathansewe.com/og-image.jpg">
+<meta name="twitter:card" content="summary">
 {FONTS}<style>{BASE_CSS}{ARTICLE_CSS}</style></head>
 <body><div class="progress" id="progress"></div>
 <div class="wrap">{nav('../')}
@@ -213,7 +218,7 @@ def cover_page(arts):
                       for m, _ in rest)
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Writings — Jonathan Sewe</title><meta name="description" content="Essays by Jonathan Sewe.">
+<title>Writings — Jonathan Sewe</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="Essays by Jonathan Sewe.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jonathan Sewe">
 <meta property="og:title" content="Writings — Jonathan Sewe">
