@@ -1,0 +1,8 @@
+// Cloudflare Workers Builds config for jonathansewe.com: a static-assets Worker, no server code.
+// It lets both build commands work without extra flags: `wrangler deploy` (main) and
+// `wrangler versions upload` (preview builds of other branches, which failed before this file existed).
+{
+  "name": "jonathansewe-com",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
