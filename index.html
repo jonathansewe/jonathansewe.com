@@ -67,6 +67,22 @@
   .card h3{font-size:19px;font-weight:600;margin:10px 0 6px;letter-spacing:-.01em}
   .card p{font-size:14px;color:var(--muted)}
 
+  .contact{margin-top:56px}
+  .contact .lead{color:var(--muted);font-size:15px;margin:-6px 0 18px;max-width:560px}
+  .contact .lead a{color:var(--gold)}
+  .cform{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;display:grid;gap:14px;max-width:640px}
+  .cform .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .cform label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+  .cform input,.cform textarea{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:9px;
+        padding:11px 12px;font:inherit;font-size:15px;width:100%}
+  .cform textarea{min-height:140px;resize:vertical}
+  .cform input:focus,.cform textarea:focus{outline:none;border-color:var(--gold)}
+  .cform .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .cform button{justify-self:start;border:0;cursor:pointer;font:inherit}
+  .cform button[disabled]{opacity:.6;cursor:wait}
+  .cform .status{font-size:14px;color:var(--muted);min-height:1.4em}
+  .cform .status.ok{color:var(--gold)}
+
   footer{margin:56px 0 50px;padding-top:22px;border-top:1px solid var(--border);
          color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 
@@ -76,6 +92,7 @@
     .hero{grid-template-columns:1fr;gap:28px}
     .photo{max-width:300px;margin:0 auto}
     .grid{grid-template-columns:1fr}
+    .cform .row{grid-template-columns:1fr}
   }
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -97,6 +114,7 @@
       <div class="btns">
         <a class="btn solid" href="projects.html">View projects</a>
         <a class="btn ghost" href="resume.html">Résumé</a>
+        <a class="btn ghost" href="#contact">Contact</a>
       </div>
     </div>
     <img class="photo" src="jonathan-sewe.jpg" width="640" height="772" alt="Jonathan Sewe" fetchpriority="high">
@@ -161,11 +179,55 @@
     </div>
   </section>
 
+  <section class="contact" id="contact">
+    <div class="seclabel">Contact</div>
+    <p class="lead">Write to me here and I'll get back to you. You can also reach me on <a href="https://linkedin.com/in/jonathan-sewe" rel="noopener">LinkedIn</a>.</p>
+    <form class="cform" id="cform" hidden novalidate>
+      <div class="row">
+        <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+      </div>
+      <label>Message<textarea name="message" maxlength="4000" required></textarea></label>
+      <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <div id="cf-turnstile"></div>
+      <button class="btn solid" type="submit">Send message</button>
+      <p class="status" id="cstatus" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
   <footer>
     <span class="mono">JONATHAN SEWE — NYC</span>
     <span class="mono">2026</span>
   </footer>
 </div>
 
+<script>
+/* Contact form: shown only once the backend is set up (see worker/index.js). */
+(function(){
+  var form=document.getElementById('cform'),status=document.getElementById('cstatus'),widget=null;
+  function say(t,ok){status.textContent=t;status.className='status'+(ok?' ok':'');}
+  fetch('/api/contact/config',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(c){
+    if(!c||!c.ready||!c.siteKey) return;
+    window.onTurnstileLoad=function(){widget=turnstile.render('#cf-turnstile',{sitekey:c.siteKey,theme:'dark'});};
+    var s=document.createElement('script');
+    s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileLoad&render=explicit';
+    s.async=true; document.head.appendChild(s); form.hidden=false;
+  }).catch(function(){});
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d=Object.fromEntries(new FormData(form));
+    if(!d.name.trim()||!d.message.trim()||!/^\S+@\S+\.\S+$/.test(d.email.trim())){say('Please add your name, a valid email and a message.');return;}
+    if(!d['cf-turnstile-response']){say('Please complete the spam check first.');return;}
+    var b=form.querySelector('button'); b.disabled=true; say('Sending...');
+    fetch('/api/contact',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json().catch(function(){return {ok:false};});})
+      .then(function(out){
+        if(out.ok){form.reset();say('Thank you. Your message was sent.',true);}
+        else say(out.error||'Something went wrong. Please try again.');
+      },function(){say('Network problem. Please try again.');})
+      .then(function(){b.disabled=false; if(widget!==null&&window.turnstile) turnstile.reset(widget);});
+  });
+})();
+</script>
 
 </body></html>
