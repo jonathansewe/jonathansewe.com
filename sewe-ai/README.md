@@ -1,6 +1,6 @@
 # SEWE AI v1
 
-A job-search command center that runs entirely in the browser: no backend, no account, and no build step.
+A job-search command center that runs in the browser, with no build step. Accounts are optional: signed out, everything stays in the browser; signed in, your profile and jobs are saved to a Supabase database and follow you across browsers.
 
 **Live:** https://jonathansewe.com/sewe-ai/
 
@@ -9,6 +9,8 @@ A job-search command center that runs entirely in the browser: no backend, no ac
 | **Application tracker** | Add, edit and delete jobs (company, title, link, site, location, pay, date, stage, notes). Change a job's stage from the table, then search, filter and sort. Data lives in `localStorage`. |
 | **CSV export / import** | RFC 4180 CSV that opens cleanly in Excel or Sheets (UTF-8 BOM, formula-injection guard). Import merges by `id` and recognizes common header names from other trackers (`Position`, `Status`, `Salary`, `Source`…). |
 | **Dashboard** | Tiles for tracked, active, response rate, interviews and offers, plus counts by stage, site, location and pay range. Pay ranges are annualized: a range uses its midpoint, `$/hr × 2,080`, `/mo × 12`. |
+| **Accounts** (optional) | Email + password sign-in (Supabase Auth). Jobs sync to your account; jobs already in the browser can be moved in with one click. Works offline from a per-user cache, which is deleted on sign-out. **Delete my account** removes the login, profile and jobs from the server. |
+| **Profile** | Everything the extension needs to fill an application: name, contact, address, links, education, work authorization, work history, saved answers to common questions, resume text and what you want. Saved to your account and handed to the Chrome extension in the browser. |
 | **AI matcher** | Paste a job description and your resume to get a 0–100 match score, a verdict, strengths, ranked gaps with fixes, missing keywords, tailored answers to the application's questions, and a cover-letter draft, each with a copy button. You can save the score to a tracked job's notes. |
 
 ## How the AI part works
@@ -24,9 +26,9 @@ Rough cost per analysis on Opus 5.5 ($4 / $20 per million input / output tokens)
 
 ### Security model (read this)
 
-- **The key in `localStorage` can be read by any script running on the `jonathansewe.com` origin.** The page sets a strict Content-Security-Policy (`script-src 'self'`, `connect-src https://api.anthropic.com`). No third-party scripts load, and nothing else can receive the key. All rendering uses `textContent`, so a pasted CSV or model output can't inject HTML.
+- **The key in `localStorage` can be read by any script running on the `jonathansewe.com` origin.** The page sets a strict Content-Security-Policy (`script-src 'self'`, `connect-src https://api.anthropic.com https://*.supabase.co`). No third-party scripts load. The API key is only ever sent to Anthropic; it is never part of the profile or saved to Supabase (a browser test checks every Supabase request for it). All rendering uses `textContent`, so a pasted CSV or model output can't inject HTML.
 - Use a **dedicated API key with a monthly spend limit** (Console → Settings → Limits). The **Forget** button removes the key.
-- To keep data across browsers, use CSV export. Clearing site data wipes everything.
+- To keep data across browsers, sign in or use CSV export. Signed out, clearing site data wipes everything.
 
 ## Files
 
@@ -38,11 +40,19 @@ sewe-ai/
 ├── app.js          tracker, dashboard, matcher UI
 ├── store.js        localStorage, CSV, pay parsing (no DOM)
 ├── ai.js           Claude call (lazy-loaded)
-├── bridge.js       receives jobs from the Chrome extension (protocol v1)
-├── tests/          node --test 'sewe-ai/tests/*.test.mjs'  ·  node sewe-ai/tests/bridge.browser.cjs
+├── bridge.js       receives jobs from the Chrome extension, sends it your profile (protocol v1)
+├── config.js       Supabase project URL + anon key (public by design; never the service_role key)
+├── cloud.js        Supabase calls: auth, profile, jobs (lazy-loaded, no DOM)
+├── account.js      sign-in dialog, session, sync, import, delete account
+├── profile.js      the Profile form
+├── supabase/
+│   └── schema.sql  tables, row-level security, delete_my_account(); safe to run again
+├── tests/          see "Tests" below
 └── vendor/
     ├── anthropic-sdk-1.8.0.min.mjs   official @anthropic-ai/sdk, pre-bundled to one ES module
-    └── anthropic-sdk-LICENSE.txt
+    ├── anthropic-sdk-LICENSE.txt
+    ├── supabase-js-2.120.0.min.mjs   official @supabase/supabase-js, pre-bundled the same way
+    └── supabase-js-LICENSE.txt
 ```
 
 The SDK is vendored rather than loaded from a CDN for three reasons: the code that ships is the exact code that was tested, the CSP can stay at `'self'`, and no CDN outage or compromise can touch the page that holds your API key. To update it:
@@ -54,7 +64,35 @@ npx esbuild entry.mjs --bundle --format=esm --platform=browser --minify --legal-
   --outfile=anthropic-sdk-<version>.min.mjs
 ```
 
-Then copy the file into `vendor/` and update the import in `ai.js`.
+Then copy the file into `vendor/` and update the import in `ai.js`. `supabase-js` is bundled the same way (`export { createClient } from '@supabase/supabase-js'`); its import is in `cloud.js`.
+
+## Accounts: setting up Supabase
+
+1. Create a free project at supabase.com (pick a region near you; save the database password somewhere safe, it is not needed by the app).
+2. **SQL Editor → New query**, paste all of `supabase/schema.sql`, **Run**. Running it again later is safe.
+3. **Authentication → URL Configuration**: Site URL `https://jonathansewe.com/sewe-ai/`, and add the same URL under Redirect URLs (used by confirmation and password-reset emails).
+4. **Project Settings → API**: copy the **Project URL** and the **anon public** key into `config.js`. The anon key is meant to be public; row-level security is what protects the data. **Never** put the `service_role` key or the database password in this repo.
+5. Optional: **Authentication → Providers → Email** has *Confirm email* on by default. Leave it on for real users; turn it off briefly if you want a test account without checking an inbox.
+
+Until `config.js` is filled in, the app runs exactly as before: no Sign in button, everything in the browser.
+
+### How sync works
+
+- Jobs are cached per user in `localStorage` (`sewe-ai:jobs:u:<user id>`); the signed-out list stays at `sewe-ai:jobs:v1`. Sign-out deletes the user's cache and session.
+- Changes are pushed 0.4 s after you make them (upserts plus deletes). A failed push turns your email red with the reason, and is retried every 15 s and with the next change.
+- On sign-in the server list and the cache are merged by job id; the newer `updatedAt` wins.
+
+## Tests
+
+```bash
+node --test 'sewe-ai/tests/*.test.mjs'          # store, CSV, pay parsing, bridge ops
+node sewe-ai/tests/bridge.browser.cjs           # extension handoff in a real browser
+node sewe-ai/tests/accounts.browser.cjs         # accounts against a fake Supabase: sign-up, sync, outage, profile,
+                                                #   extension profile, reload, sign-out, isolation, delete account, CSP
+PGHOST=/tmp PGPORT=5433 bash sewe-ai/tests/rls.test.sh   # schema.sql on real Postgres: row-level security per user
+```
+
+The browser tests serve this checkout at `https://jonathansewe.com` with Playwright, so the real CSP applies. `rls.test.sh` needs a local Postgres server; it creates and drops a throwaway database.
 
 ## Chrome extension
 
@@ -79,7 +117,7 @@ The folder sits in the `jonathansewe.com` repo, and Cloudflare Pages deploys `ma
 
 ## Out of scope for v1
 
-Autofill, auto-submit and email-inbox tracking are not in v1. All three need access to other sites' pages or to your mailbox, which a web page can't get, so they go in v2.
+Auto-submit and email-inbox tracking are not in v1, and auto-submit never will be: you review and submit every application yourself. Autofill lives in the Chrome extension, which reads your profile from this app.
 
 ## v2 roadmap: Chrome extension (Manifest V3)
 

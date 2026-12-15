@@ -1,5 +1,6 @@
 import * as store from './store.js';
 import { initBridge } from './bridge.js';
+import * as account from './account.js';
 import { STAGES, PAY_BUCKETS } from './store.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -44,10 +45,11 @@ let sort = { key: 'date', dir: -1 };
 
 let bridge = null; // Chrome extension link, set up in init()
 
-function persist() {
+function persist({ push = true } = {}) {
   if (!store.saveJobs(jobs)) toast('Could not save — browser storage is blocked or full');
   renderAll();
   bridge?.broadcast(jobs);
+  if (push) account.onJobsChanged(jobs);
 }
 
 // ======================= tabs =======================
@@ -416,7 +418,7 @@ function init() {
 
   // Another tab (or the extension via another tab) changed the list: reload instead of overwriting it later.
   window.addEventListener('storage', (e) => {
-    if (e.key === store.JOBS_KEY) { jobs = store.loadJobs(); renderAll(); bridge?.broadcast(jobs); }
+    if (e.key === store.currentJobsKey()) { jobs = store.loadJobs(); renderAll(); bridge?.broadcast(jobs); }
   });
 
   bridge = initBridge({
@@ -433,7 +435,16 @@ function init() {
   renderAll();
   let tab = 'tracker';
   try { tab = sessionStorage.getItem('sewe-ai:tab') || tab; } catch { /* ignore */ }
-  showTab(['tracker', 'dashboard', 'matcher'].includes(tab) ? tab : 'tracker');
+  showTab(['tracker', 'dashboard', 'matcher', 'profile'].includes(tab) ? tab : 'tracker');
+
+  account.initAccounts({
+    getJobs: () => jobs,
+    setJobs: (next, opts) => { jobs = next; persist(opts); },
+    toast,
+    bridge: () => bridge,
+    // The matcher reads the resume from the profile when its box is empty.
+    onProfile: (p) => { if (p?.resumeText && !$('#resume').value.trim()) $('#resume').value = p.resumeText; },
+  });
 }
 
 init();
